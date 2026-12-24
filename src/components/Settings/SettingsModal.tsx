@@ -21,6 +21,8 @@ const IDLE_OPTIONS = [5000, 10000, 30000]
 export function SettingsModal({ open, onClose, onOpenAbout }: SettingsModalProps) {
   const theme = useSettingsStore((s) => s.theme)
   const setTheme = useSettingsStore((s) => s.setTheme)
+  const layout = useSettingsStore((s) => s.layout)
+  const setLayout = useSettingsStore((s) => s.setLayout)
   const pngScale = useSettingsStore((s) => s.pngScale)
   const setPngScale = useSettingsStore((s) => s.setPngScale)
   const editorFontSize = useSettingsStore((s) => s.editorFontSize)
@@ -66,6 +68,16 @@ export function SettingsModal({ open, onClose, onOpenAbout }: SettingsModalProps
               <Segmented active={theme === 'dark'} onClick={() => setTheme('dark')}>
                 <Moon size={13} aria-hidden />
                 {t('settings.dark')}
+              </Segmented>
+            </SegmentedGroup>
+          </Row>
+          <Row label={t('settings.layout')} description={t('settings.layoutDesc')}>
+            <SegmentedGroup>
+              <Segmented active={layout === 'elk'} onClick={() => setLayout('elk')}>
+                {t('settings.layoutElk')}
+              </Segmented>
+              <Segmented active={layout === 'layered'} onClick={() => setLayout('layered')}>
+                {t('settings.layoutLayered')}
               </Segmented>
             </SegmentedGroup>
           </Row>

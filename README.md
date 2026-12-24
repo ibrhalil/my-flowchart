@@ -64,6 +64,7 @@ My Flowchart is a clean, fast interface for creating flowcharts, sequence diagra
 **Interface**
 
 - **Light theme is the default**, dark theme is optional; the interface language is detected from the browser language (TR / EN) and can be changed in Settings
+- **Diagram layout** — choose between the ELK layout plugin and Mermaid's built-in layout engine in Settings (applies to flowchart, class, state and ER diagrams)
 - **About** — app version, commit, build date and versions of key dependencies (from the version button in the header or from Settings)
 
 ---
@@ -192,10 +193,11 @@ src/
 
 ### Architecture notes
 
-- **State management:** Two Zustand stores — `diagramStore` (document content, history) and `settingsStore` (theme, font size, export and auto-save settings; persisted). The draft is written with a short delay after keystrokes; a pending save is written immediately when the page closes.
+- **State management:** Two Zustand stores — `diagramStore` (document content, history) and `settingsStore` (theme, diagram layout, font size, export and auto-save settings; persisted). The draft is written with a short delay after keystrokes; a pending save is written immediately when the page closes.
 - **i18n:** Two layers — React components use the `useTranslation()` hook, while non-React code (the stores) uses the `rt()` runtime translation. Template titles, descriptions and diagram sources are kept in both languages.
 - **Multi-tab:** A draft written by another tab is saved to history before it would be overwritten; history and settings are synced through the `storage` event. When "Delete all data" runs, pending writes are blocked and other tabs are reloaded.
-- **PNG safety:** Mermaid is configured with `htmlLabels: false` (it must be set at the root level for the ELK layout); labels become `<text>` instead of `<foreignObject>`, so the SVG does not taint the canvas when drawn and `toBlob()` works safely. The only exception is mindmap: it is drawn with HTML labels, and `<foreignObject>` elements are converted to `<text>` when exporting to PNG.
+- **PNG safety:** Mermaid 13 draws every label as SVG `<text>` (no `<foreignObject>`), so the SVG never taints the canvas and `toBlob()` works safely. The SVG string carries its own styles, so the exported SVG and PNG match the preview pixel for pixel.
+- **Diagram layout:** The ELK plugin is registered only when the ELK layout is selected in Settings and loaded on first use; the built-in `layered` engine needs no extra dependency.
 - **Share format:** `#s=1.<data>`. The data is the JSON `{t: title, d: description, c: code}` compressed with the browser's built-in `CompressionStream('deflate-raw')` and encoded as base64url (`1` = compressed, `0` = uncompressed fallback; an unknown version is treated as "unsupported"). When opening, the decompressed size is capped at 256 KB (protection against decompression bombs), the fields are validated, and rendering already runs with `securityLevel: 'strict'`. The link is precomputed in the background because Safari rejects share/copy calls made after an `await`. If the link exceeds 8,000 characters, the user is warned.
 - **Version info:** At build time, `vite.config.ts` reads the version from `package.json`, the **installed** dependency versions from `node_modules` and the commit from git, and embeds them into the app via `define`. Which dependencies are shown in the About modal is kept in the `SHOWN_DEPENDENCIES` list.
 

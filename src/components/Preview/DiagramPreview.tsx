@@ -17,7 +17,7 @@ import {
 
 import { useDiagramStore } from '../../store/diagramStore'
 import { useSettingsStore } from '../../store/settingsStore'
-import type { AppTheme } from '../../types/project'
+import type { AppTheme, DiagramLayout } from '../../types/project'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useShareUrl } from '../../hooks/useShareUrl'
 import { renderMermaid, parseError } from '../../services/mermaidRenderer'
@@ -40,6 +40,7 @@ interface RenderResult {
   svg: string
   code: string
   theme: AppTheme
+  layout: DiagramLayout
 }
 
 function getSvgNaturalSize(svgString: string): { width: number; height: number } | null {
@@ -77,6 +78,7 @@ export function DiagramPreview() {
   const setToast = useDiagramStore((s) => s.setToast)
 
   const theme = useSettingsStore((s) => s.theme)
+  const layout = useSettingsStore((s) => s.layout)
   const pngScale = useSettingsStore((s) => s.pngScale)
   const { t } = useTranslation()
 
@@ -120,10 +122,10 @@ export function DiagramPreview() {
     }
     setRendering(true)
     const controller = new AbortController()
-    renderMermaid(debouncedCode, theme, controller.signal)
+    renderMermaid(debouncedCode, theme, layout, controller.signal)
       .then((out) => {
         if (cancelled) return
-        setRender({ svg: out, code: debouncedCode, theme })
+        setRender({ svg: out, code: debouncedCode, theme, layout })
         setError(null)
       })
       .catch((err) => {
@@ -139,10 +141,11 @@ export function DiagramPreview() {
       cancelled = true
       controller.abort()
     }
-  }, [debouncedCode, theme])
+  }, [debouncedCode, theme, layout])
 
-  // Görsel dışa aktarımı yalnızca SVG mevcut kaynak + tema sürümüne denkse güvenli.
-  const imagesFresh = render !== null && render.code === code && render.theme === theme
+  // Görsel dışa aktarımı yalnızca SVG mevcut kaynak + tema + yerleşim sürümüne denkse güvenli.
+  const imagesFresh =
+    render !== null && render.code === code && render.theme === theme && render.layout === layout
 
   const clampZoom = useCallback((z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)), [])
   const svgSize = useMemo(() => (render ? getSvgNaturalSize(render.svg) : null), [render])

@@ -52,41 +52,6 @@ function ensureSvgSize(svg: string): string {
   }
 }
 
-/** <foreignObject> içeren SVG canvas'ı kirletir (toBlob SecurityError); etiketleri merkezlenmiş <text>'e çevirir. */
-function stripForeignObjects(svg: string): string {
-  try {
-    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml')
-    const svgNs = 'http://www.w3.org/2000/svg'
-    const fos = Array.from(doc.querySelectorAll('foreignObject'))
-    for (const fo of fos) {
-      const x = parseFloat(fo.getAttribute('x') || '0')
-      const y = parseFloat(fo.getAttribute('y') || '0')
-      const w = parseFloat(fo.getAttribute('width') || '0')
-      const h = parseFloat(fo.getAttribute('height') || '0')
-      // Blok elemanların arasına boşluk koyarak kelimelerin birleşmesini önle
-      // (`first<br/>second` -> `first second`).
-      const inner = (fo.innerHTML || '')
-        .replace(/<br\s*\/?>/gi, ' ')
-        .replace(/<\/(div|p|li|h[1-6])>/gi, ' ')
-      const htmlDoc = new DOMParser().parseFromString(inner, 'text/html')
-      const text = (htmlDoc.body.textContent || '').replace(/\s+/g, ' ').trim()
-      const t = doc.createElementNS(svgNs, 'text')
-      t.setAttribute('x', String(x + w / 2))
-      t.setAttribute('y', String(y + h / 2))
-      t.setAttribute('text-anchor', 'middle')
-      t.setAttribute('dominant-baseline', 'central')
-      const innerEl = fo.firstElementChild as Element | null
-      const cls = innerEl?.getAttribute('class')
-      if (cls) t.setAttribute('class', cls)
-      if (text) t.textContent = text
-      fo.replaceWith(t)
-    }
-    return new XMLSerializer().serializeToString(doc)
-  } catch {
-    return svg
-  }
-}
-
 export function exportMmd(project: ProjectFile): void {
   const blob = new Blob([withLeadingDescription(project.code, project.description)], {
     type: 'text/plain;charset=utf-8',
@@ -144,8 +109,8 @@ export async function exportPng(
   project: ProjectFile,
   scale = project.pngScale ?? 2,
 ): Promise<void> {
-  const stripped = stripForeignObjects(ensureSvgSize(svg))
-  const svgBlob = new Blob([stripped], { type: 'image/svg+xml;charset=utf-8' })
+  const sized = ensureSvgSize(svg)
+  const svgBlob = new Blob([sized], { type: 'image/svg+xml;charset=utf-8' })
   const url = URL.createObjectURL(svgBlob)
 
   try {

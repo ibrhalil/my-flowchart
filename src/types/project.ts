@@ -19,6 +19,7 @@ export type DiagramType =
   | 'other'
 
 export type AppTheme = 'light' | 'dark'
+export type DiagramLayout = 'elk' | 'layered'
 export type Locale = 'en' | 'tr'
 
 export interface ProjectFile {

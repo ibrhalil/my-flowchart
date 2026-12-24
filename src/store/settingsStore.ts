@@ -1,16 +1,18 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware'
 
-import type { AppTheme } from '../types/project'
+import type { AppTheme, DiagramLayout } from '../types/project'
 
 export interface SettingsState {
   theme: AppTheme
+  layout: DiagramLayout
   pngScale: number
   editorFontSize: number
   autoSaveEnabled: boolean
   autoSaveIdleMs: number
 
   setTheme: (t: AppTheme) => void
+  setLayout: (l: DiagramLayout) => void
   setPngScale: (s: number) => void
   setEditorFontSize: (s: number) => void
   setAutoSaveEnabled: (e: boolean) => void
@@ -21,12 +23,13 @@ export interface SettingsState {
 
 type SettingsPatch = Pick<
   SettingsState,
-  'theme' | 'pngScale' | 'editorFontSize' | 'autoSaveEnabled' | 'autoSaveIdleMs'
+  'theme' | 'layout' | 'pngScale' | 'editorFontSize' | 'autoSaveEnabled' | 'autoSaveIdleMs'
 >
 
 export const DEFAULT_SETTINGS: SettingsPatch = {
   // Sistem temasına bakılmaz: herkes açık temayla başlar, koyu tema isteğe bağlıdır.
   theme: 'light',
+  layout: 'elk',
   pngScale: 2,
   editorFontSize: 13,
   autoSaveEnabled: true,
@@ -62,6 +65,7 @@ function mergeValidated(persisted: unknown, current: SettingsPatch): SettingsPat
     typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : fallback
   return {
     theme: p.theme === 'dark' || p.theme === 'light' ? p.theme : current.theme,
+    layout: p.layout === 'elk' || p.layout === 'layered' ? p.layout : current.layout,
     pngScale: num(p.pngScale, 1, 4, current.pngScale),
     editorFontSize: num(p.editorFontSize, 10, 24, current.editorFontSize),
     autoSaveEnabled:
@@ -77,6 +81,7 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       ...DEFAULT_SETTINGS,
       setTheme: (theme) => set({ theme }),
+      setLayout: (layout) => set({ layout }),
       setPngScale: (pngScale) => set({ pngScale }),
       setEditorFontSize: (editorFontSize) => set({ editorFontSize }),
       setAutoSaveEnabled: (autoSaveEnabled) => set({ autoSaveEnabled }),
@@ -93,6 +98,7 @@ export const useSettingsStore = create<SettingsState>()(
       }),
       partialize: (s) => ({
         theme: s.theme,
+        layout: s.layout,
         pngScale: s.pngScale,
         editorFontSize: s.editorFontSize,
         autoSaveEnabled: s.autoSaveEnabled,
