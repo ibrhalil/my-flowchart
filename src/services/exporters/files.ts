@@ -16,11 +16,19 @@ const slugify = (s: string): string =>
 
 const baseName = (p: ProjectFile): string => slugify(p.title)
 
-/** Önizleme kartıyla aynı: `p-6` iç boşluk ve `bg-bg-surface` zemini (index.css). */
+/** Önizleme kartının `p-6` iç boşluğu; PNG de aynı boşluğu alır. */
 const PNG_PADDING = 24
-const PNG_BACKGROUND: Record<ProjectFile['theme'], string> = {
-  light: '#ffffff',
-  dark: '#2d1b45',
+
+/** Diyagramın çizildiği kart zemini: koyu diyagram temaları koyu, diğerleri beyaz zemin ister. */
+const DIAGRAM_SURFACE = {
+  light: { background: '#ffffff', color: '#1a1f2e' },
+  dark: { background: '#2d1b45', color: '#f4f0fa' },
+} as const
+
+export type DiagramSurface = (typeof DIAGRAM_SURFACE)[keyof typeof DIAGRAM_SURFACE]
+
+export function diagramSurface(darkDiagram: boolean): DiagramSurface {
+  return darkDiagram ? DIAGRAM_SURFACE.dark : DIAGRAM_SURFACE.light
 }
 
 const isAbsoluteSize = (v: string | null): boolean => {
@@ -104,10 +112,19 @@ export function exportSvg(svg: string, project: ProjectFile): void {
   saveAs(blob, `${baseName(project)}.svg`)
 }
 
+/** Metin (ASCII) çıktı; Mermaid satır sonlarını `\n` verir, dosya LF ile yazılır. */
+export function exportText(text: string, project: ProjectFile): void {
+  const blob = new Blob([text.endsWith('\n') ? text : `${text}\n`], {
+    type: 'text/plain;charset=utf-8',
+  })
+  saveAs(blob, `${baseName(project)}.txt`)
+}
+
 export async function exportPng(
   svg: string,
   project: ProjectFile,
   scale = project.pngScale ?? 2,
+  background: string = diagramSurface(project.theme === 'dark').background,
 ): Promise<void> {
   const sized = ensureSvgSize(svg)
   const svgBlob = new Blob([sized], { type: 'image/svg+xml;charset=utf-8' })
@@ -134,7 +151,7 @@ export async function exportPng(
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error(rt('preview.canvasContextError'))
 
-    ctx.fillStyle = PNG_BACKGROUND[project.theme]
+    ctx.fillStyle = background
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.drawImage(img, pad, pad, natural.w * scale, natural.h * scale)
 

@@ -1359,6 +1359,659 @@ export const TEMPLATES: TemplateEntry[] = [
     bar [42, 55, 61, 70, 78, 90]
     line [50, 55, 60, 70, 75, 85]`,
   },
+
+  {
+    id: 'tpl-flow-embedded',
+    type: 'flowchart',
+    title: 'Gömülü Diyagram',
+    description: 'Bir akış şemasının içinde tam bir sekans diyagramı.',
+    titleEn: 'Embedded Diagram',
+    descriptionEn: 'A whole sequence diagram inside a flowchart.',
+    code: `flowchart TD
+    A[Sipariş alındı] --> B[Ödeme]
+    mermaid odeme["Ödeme adımları"] {
+        sequenceDiagram
+            participant M as Müşteri
+            participant P as Ödeme Sağlayıcı
+            M->>P: Kart bilgileri
+            P-->>M: Onay
+    }
+    B --> C[Kargoya verildi]`,
+    codeEn: `flowchart TD
+    A[Order received] --> B[Payment]
+    mermaid payment["Payment steps"] {
+        sequenceDiagram
+            participant C as Customer
+            participant P as Payment Provider
+            C->>P: Card details
+            P-->>C: Approval
+    }
+    B --> C[Shipped]`,
+  },
+  {
+    id: 'tpl-flow-swimlane',
+    type: 'flowchart',
+    title: 'Şerit Akış Şeması',
+    description: 'Swimlane: her sorumlu kendi şeridinde, oklar şeritler arası.',
+    titleEn: 'Swimlane Flowchart',
+    descriptionEn: 'Swimlane: each owner in its own lane, edges crossing lanes.',
+    code: `swimlane LR
+    subgraph TalepEden
+      basla([Yeni talep])
+    end
+    subgraph Inceleyen
+      incele{Onaylandı mı?}
+      duzelt[Düzeltme iste]
+    end
+    subgraph Finans
+      onayla[Bütçeyi onayla]
+      ode[Ödemeyi planla]
+    end
+
+    basla --> incele
+    incele -- evet --> onayla --> ode
+    incele -- hayır --> duzelt --> incele`,
+    codeEn: `swimlane LR
+    subgraph Requester
+      start([New request])
+    end
+    subgraph Reviewer
+      review{Approved?}
+      changes[Request changes]
+    end
+    subgraph Finance
+      approve[Approve budget]
+      pay[Schedule payment]
+    end
+
+    start --> review
+    review -- yes --> approve --> pay
+    review -- no --> changes --> review`,
+  },
+  {
+    id: 'tpl-c4-context',
+    type: 'c4',
+    title: 'C4 Bağlam Diyagramı',
+    description: 'Sistem, kullanıcıları ve dış sistemler arasındaki ilişkiler.',
+    titleEn: 'C4 Context Diagram',
+    descriptionEn: 'The system, its users and its external systems.',
+    code: `C4Context
+title Sipariş Sistemi - Bağlam
+Enterprise_Boundary(sirket, "Şirket") {
+  Person(musteri, "Müşteri", "Sipariş verir ve kargo takibi yapar.")
+  System(siparis, "Sipariş Sistemi", "Siparişlerin alınmasını ve izlenmesini sağlar.")
+  System_Ext(eposta, "E-posta Sistemi", "Sipariş onaylarını iletir.")
+}
+Rel(musteri, siparis, "Sipariş verir", "HTTPS")
+BiRel(siparis, eposta, "Onay e-postası gönderir", "SMTP")`,
+    codeEn: `C4Context
+title Order System - Context
+Enterprise_Boundary(company, "Company") {
+  Person(customer, "Customer", "Places orders and tracks shipments.")
+  System(orders, "Order System", "Lets customers place and track orders.")
+  System_Ext(mail, "E-mail System", "Delivers order confirmations.")
+}
+Rel(customer, orders, "Places orders", "HTTPS")
+BiRel(orders, mail, "Sends confirmation e-mails", "SMTP")`,
+  },
+  {
+    id: 'tpl-c4beta-container',
+    type: 'c4',
+    title: 'C4 Konteyner Diyagramı',
+    description: 'Yeni c4-beta sözdizimiyle uygulamalar ve veri tabanları.',
+    titleEn: 'C4 Container Diagram',
+    descriptionEn: 'Apps and databases with the new c4-beta syntax.',
+    code: `c4-beta container
+title Sipariş Platformu - Konteynerler
+person musteri "Müşteri" "Online sipariş verir."
+softwareSystem platform "Sipariş Platformu" "Müşterilerin online sipariş vermesini sağlar." {
+  container arayuz "Web Uygulaması" "Sipariş ekranını gösterir." "TypeScript"
+  container veritabani "Veritabanı" "Siparişleri saklar." "PostgreSQL" :::depo
+}
+softwareSystem eposta "E-posta Sistemi" "Onayları gönderir." :::harici
+style depo shape:cylinder
+musteri --> arayuz : "Kullanır" "HTTPS"
+arayuz --> veritabani : "Okur ve yazar" "SQL"`,
+    codeEn: `c4-beta container
+title Order Platform - Containers
+person customer "Customer" "Places orders online."
+softwareSystem platform "Order Platform" "Lets customers order online." {
+  container spa "Web App" "Shows the ordering UI." "TypeScript"
+  container db "Database" "Stores orders." "PostgreSQL" :::store
+}
+softwareSystem mail "E-mail System" "Sends confirmations." :::external
+style store shape:cylinder
+customer --> spa : "Uses" "HTTPS"
+spa --> db : "Reads and writes" "SQL"`,
+  },
+  {
+    id: 'tpl-sankey-budget',
+    type: 'sankey',
+    title: 'Bütçe Sankey',
+    description: 'Bütçeden alt kalemlere akan miktarlar. Etiketler yalnızca ASCII olabilir.',
+    titleEn: 'Budget Sankey',
+    descriptionEn: 'Amounts flowing from the budget to sub-items. Labels must be ASCII only.',
+    code: `sankey
+Butce,Personel,700
+Butce,Kira,300
+Butce,Faturalar,120
+Butce,Pazarlama,450
+Butce,Arastirma,380
+Arastirma,Laboratuvar,250
+Arastirma,Seyahat,90
+Pazarlama,Reklam,300
+Pazarlama,Etkinlik,150`,
+    codeEn: `sankey
+Budget,Salaries,700
+Budget,Rent,300
+Budget,Utilities,120
+Budget,Marketing,450
+Budget,Research,380
+Research,Lab,250
+Research,Travel,90
+Marketing,Ads,300
+Marketing,Events,150`,
+  },
+  {
+    id: 'tpl-packet-ipv4',
+    type: 'packet',
+    title: 'IPv4 Başlığı',
+    description: 'Paket diyagramı: bit alanları ve aralıkları.',
+    titleEn: 'IPv4 Header',
+    descriptionEn: 'Packet diagram: bit fields and ranges.',
+    code: `packet
+  title IPv4 Başlığı
+  0-3: "Sürüm"
+  4-7: "IHL"
+  8-15: "Servis Tipi"
+  16-31: "Toplam Uzunluk"
+  32-47: "Tanımlayıcı"
+  48-50: "Bayraklar"
+  51-63: "Parça Ofseti"
+  64-71: "TTL"
+  72-79: "Protokol"
+  80-95: "Başlık Sağlama"
+  96-127: "Kaynak Adres"
+  128-159: "Hedef Adres"`,
+    codeEn: `packet
+  title IPv4 Header
+  0-3: "Version"
+  4-7: "IHL"
+  8-15: "Type of Service"
+  16-31: "Total Length"
+  32-47: "Identification"
+  48-50: "Flags"
+  51-63: "Fragment Offset"
+  64-71: "TTL"
+  72-79: "Protocol"
+  80-95: "Header Checksum"
+  96-127: "Source Address"
+  128-159: "Destination Address"`,
+  },
+  {
+    id: 'tpl-treemap-budget',
+    type: 'treemap',
+    title: 'Bütçe Ağaç Haritası',
+    description: 'Hiyerarşik değerler, değere göre boyutlanan iç içe dikdörtgenler olarak.',
+    titleEn: 'Budget Treemap',
+    descriptionEn: 'Hierarchical values as nested rectangles sized by value.',
+    code: `treemap
+  title Yıllık Bütçe
+  "Operasyon"
+    "Personel": 700
+    "Kira": 300
+    "Faturalar"
+      "Elektrik": 80
+  "Pazarlama"
+    "Reklam": 450
+    "Etkinlik": 150`,
+    codeEn: `treemap
+  title Annual Budget
+  "Operations"
+    "Salaries": 700
+    "Rent": 300
+    "Utilities"
+      "Power": 80
+  "Marketing"
+    "Ads": 450
+    "Events": 150`,
+  },
+  {
+    id: 'tpl-radar-skills',
+    type: 'radar',
+    title: 'Yetenek Radarı',
+    description: 'Birkaç eksende mevcut ve hedef değerler.',
+    titleEn: 'Capability Radar',
+    descriptionEn: 'Current and target values on several axes.',
+    code: `radar
+  title Yetenek Değerlendirmesi
+  axis a["Ölçeklenebilirlik"], b["Güvenilirlik"], c["Güvenlik"], d["Bakım"], e["Kullanılabilirlik"]
+  curve simdi["Bu çeyrek"]{
+    3, 3, 2, 3, 4
+  }
+  curve hedef["Hedef"]{
+    5, 4, 4, 4, 5
+  }
+  max 5
+  showLegend true`,
+    codeEn: `radar
+  title Capability Assessment
+  axis a["Scalability"], b["Reliability"], c["Security"], d["Maintainability"], e["Usability"]
+  curve now["Current quarter"]{
+    3, 3, 2, 3, 4
+  }
+  curve target["Target"]{
+    5, 4, 4, 4, 5
+  }
+  max 5
+  showLegend true`,
+  },
+  {
+    id: 'tpl-railroad-syntax',
+    type: 'railroad',
+    title: 'Sözdizimi Diyagramı',
+    description: 'Bir kuralın demiryolu (syntax) diyagramı.',
+    titleEn: 'Railroad Diagram',
+    descriptionEn: 'The railroad (syntax) diagram of a rule.',
+    code: `railroad
+accTitle: Sipariş referans sözdizimi
+orderRef = sequence(nonterminal("prefix"), terminal("-"), oneOrMore(nonterminal("digit"))) ;
+prefix = choice(
+    terminal("ORD"),
+    terminal("INV")
+) ;
+digit = oneOrMore(special("digit")) ;`,
+    codeEn: `railroad
+accTitle: Order reference syntax
+orderRef = sequence(nonterminal("prefix"), terminal("-"), oneOrMore(nonterminal("digit"))) ;
+prefix = choice(
+    terminal("ORD"),
+    terminal("INV")
+) ;
+digit = oneOrMore(special("digit")) ;`,
+  },
+  {
+    id: 'tpl-ishikawa-delivery',
+    type: 'ishikawa',
+    title: 'Balık Kılçığı',
+    description: 'Geç teslimatın olası kök nedenleri; girinti alt nedenleri verir.',
+    titleEn: 'Fishbone Diagram',
+    descriptionEn: 'Possible root causes of a late delivery; indentation gives sub-causes.',
+    code: `ishikawa
+  Geç Teslimat
+  Süreç
+      Siparişler geç toplanıyor
+      Onay adımı eksik
+  Personel
+      Nöbette yeterli kişi yok
+  Sistemler
+      Araçlar arası eşitleme gecikmesi`,
+    codeEn: `ishikawa
+  Late Delivery
+  Process
+      Orders are batched too late
+      Missing approval step
+  People
+      Not enough staff on shift
+  Systems
+      Sync delays between tools`,
+  },
+  {
+    id: 'tpl-venn-skills',
+    type: 'venn',
+    title: 'Venn Diyagramı',
+    description: 'İki ekibin becerileri ve ortak alanı.',
+    titleEn: 'Venn Diagram',
+    descriptionEn: 'Two teams, their skills and their overlap.',
+    code: `venn
+  title Ekip Becerileri
+  set tasarim["Tasarım"]: 12
+    text "Wireframe"
+    text "Tasarım sistemleri"
+  set gelistirme["Geliştirme"]: 10
+    text "API'ler"
+  union tasarim, gelistirme["Ortak"]
+    text "Prototipleme"
+  style tasarim fill:#ff6b6b
+  style gelistirme fill:#4ecdc4`,
+    codeEn: `venn
+  title Team Skills
+  set design["Design"]: 12
+    text "Wireframes"
+    text "Design systems"
+  set engineering["Engineering"]: 10
+    text "APIs"
+  union design, engineering["Shared"]
+    text "Prototyping"
+  style design fill:#ff6b6b
+  style engineering fill:#4ecdc4`,
+  },
+  {
+    id: 'tpl-wardley-orders',
+    type: 'wardley',
+    title: 'Wardley Haritası',
+    description: 'Bileşenler görünürlük ve evrim eksenlerine göre yerleştirilir.',
+    titleEn: 'Wardley Map',
+    descriptionEn: 'Components placed on the visibility and evolution axes.',
+    code: `wardley
+  title Sipariş İşleme Haritası
+  evolution Genesis -> Custom Built -> Product -> Commodity
+  anchor "Müşteri" [0.95, 0.65]
+  component "Sipariş Yönetimi" [0.80, 0.35] label [19, -4]
+  component "Web Mağaza" [0.78, 0.65]
+  component "Ödeme Servisi" [0.60, 0.72]
+  component "Veritabanı" [0.35, 0.80] (build)
+  "Müşteri" -> "Sipariş Yönetimi"
+  "Sipariş Yönetimi" +> "Web Mağaza" ; serves
+  "Web Mağaza" -> "Veritabanı"
+  evolve "Sipariş Yönetimi" 0.60`,
+    codeEn: `wardley
+  title Order Processing Map
+  evolution Genesis -> Custom Built -> Product -> Commodity
+  anchor "Customer" [0.95, 0.65]
+  component "Order Management" [0.80, 0.35] label [19, -4]
+  component "Web Shop" [0.78, 0.65]
+  component "Payment Service" [0.60, 0.72]
+  component "Database" [0.35, 0.80] (build)
+  "Customer" -> "Order Management"
+  "Order Management" +> "Web Shop" ; serves
+  "Web Shop" -> "Database"
+  evolve "Order Management" 0.60`,
+  },
+  {
+    id: 'tpl-cynefin-incident',
+    type: 'cynefin',
+    title: 'Cynefin Çerçevesi',
+    description: 'Olay müdahalesinde dört alan ve aralarındaki geçişler.',
+    titleEn: 'Cynefin Framework',
+    descriptionEn: 'The four domains in incident response and the moves between them.',
+    code: `cynefin
+  title Olay Müdahalesi
+  complex
+  "Kök nedeni araştır"
+  complicated
+  "Uzman analizi iste"
+  clear
+  "Bilinen düzeltmeyi uygula"
+  chaotic
+  "Nöbetçiyi hemen ara"
+  complex --> complicated : "Örüntü tanımlandı"
+  chaotic --> complex : "Denge sağlandı"`,
+    codeEn: `cynefin
+  title Incident Response
+  complex
+  "Investigate root cause"
+  complicated
+  "Ask for expert analysis"
+  clear
+  "Apply the known fix"
+  chaotic
+  "Page on-call immediately"
+  complex --> complicated : "Pattern identified"
+  chaotic --> complex : "Stabilized"`,
+  },
+  {
+    id: 'tpl-usecase-orders',
+    type: 'usecase',
+    title: 'Kullanım Senaryosu',
+    description: 'Aktörler, kullanım senaryoları ve include ilişkisi.',
+    titleEn: 'Use Case Diagram',
+    descriptionEn: 'Actors, use cases and an include relation.',
+    code: `usecase
+  direction LR
+  actor Musteri("Müşteri")
+  actor Personel("Sipariş görevlisi")
+  systemBoundary Siparis["Sipariş Sistemi"]
+    Gezin("Kataloğa göz at")
+    SiparisVer("Sipariş ver")
+    Odeme("Ödeme yap") <<Core>>
+  end
+  Musteri --> Gezin
+  Musteri --> SiparisVer
+  SiparisVer ..> : include Odeme
+  Personel --|> Musteri
+  note for Personel "Telefon siparişlerini yönetir"`,
+    codeEn: `usecase
+  direction LR
+  actor Customer("Customer")
+  actor Clerk("Order clerk")
+  systemBoundary Ordering["Ordering System"]
+    Browse("Browse catalogue")
+    Order("Place order")
+    Pay("Pay") <<Core>>
+  end
+  Customer --> Browse
+  Customer --> Order
+  Order ..> : include Pay
+  Clerk --|> Customer
+  note for Clerk "Handles phone orders"`,
+  },
+  {
+    id: 'tpl-treeview-project',
+    type: 'treeView',
+    title: 'Proje Dosya Ağacı',
+    description: 'Klasör ve dosyaların girinti tabanlı görünümü.',
+    titleEn: 'Project File Tree',
+    descriptionEn: 'An indentation-based view of folders and files.',
+    code: `treeView
+  proje/
+    src/
+      components/
+        Button.tsx
+        Header.tsx
+      index.ts ## uygulama giriş noktası
+    package.json ## proje bildirimi
+  docs/
+    guide.md`,
+    codeEn: `treeView
+  project/
+    src/
+      components/
+        Button.tsx
+        Header.tsx
+      index.ts ## application entry point
+    package.json ## project manifest
+  docs/
+    guide.md`,
+  },
+  {
+    id: 'tpl-eventmodeling-cart',
+    type: 'eventmodeling',
+    title: 'Olay Modelleme',
+    description: 'Ekran, komut, olay ve okuma modelinden oluşan zaman çizelgesi.',
+    titleEn: 'Event Model',
+    descriptionEn: 'A timeline of screens, commands, events and read models.',
+    code: `eventmodeling
+tf 01 ui SepetEkrani
+tf 02 cmd UrunEkle ->> 01 [[UrunVerisi]]
+tf 03 evt SepetGuncellendi
+tf 04 rmo AcikSepetler ->> 03
+tf 05 cmd SiparisiTamamla ->> 01
+tf 06 evt SiparisOlusturuldu [[SiparisVerisi]]
+data UrunVerisi
+{
+  stokKodu: "P-1",
+  adet: 2
+}
+data SiparisVerisi
+{
+  siparisId: 7,
+  oncelik: "yuksek"
+}`,
+    codeEn: `eventmodeling
+tf 01 ui CartScreen
+tf 02 cmd AddItem ->> 01 [[ItemData]]
+tf 03 evt CartChanged
+tf 04 rmo OpenCarts ->> 03
+tf 05 cmd SubmitOrder ->> 01
+tf 06 evt OrderCreated [[OrderData]]
+data ItemData
+{
+  sku: "P-1",
+  qty: 2
+}
+data OrderData
+{
+  orderId: 7,
+  priority: "high"
+}`,
+  },
+  {
+    id: 'tpl-agentflow-support',
+    type: 'agentflow',
+    title: 'Destek Ajan Akışı',
+    description: 'Bir ajan akışı: girdi, araç, karar ve bağlayıcı adımları.',
+    titleEn: 'Support Agent Flow',
+    descriptionEn: 'An agent flow with input, tool, decision and connector steps.',
+    code: `agentflow TB
+  connector kb["Bilgi Tabanı API'si"]
+  kb@{ protocol: "http", endpoint: "https://api.example.com/kb" }
+  flow trij["Destek Talebini Sınıflandırma"]
+    istek["Talep"]@{ shape: input }
+    siniflandir["Sınıflandır"]@{ shape: decision }
+    yanit["Taslak Yanıt"]@{ shape: tool, connectorRef: "kb.search", returns: "String" }
+    istek --> siniflandir
+    siniflandir -- standart --> yanit
+    siniflandir -- acil --> yukselt["Eskalasyon"]@{ shape: task }
+  end
+  politika["Politika Kuralları"]@{ shape: refdoc }
+  yanit -.- politika`,
+    codeEn: `agentflow TB
+  connector kb["Knowledge Base API"]
+  kb@{ protocol: "http", endpoint: "https://api.example.com/kb" }
+  flow triage["Support Triage"]
+    request["Request"]@{ shape: input }
+    classify["Classify"]@{ shape: decision }
+    answer["Draft Answer"]@{ shape: tool, connectorRef: "kb.search", returns: "String" }
+    request --> classify
+    classify -- standard --> answer
+    classify -- urgent --> escalate["Escalate"]@{ shape: task }
+  end
+  policy["Policy Guidelines"]@{ shape: refdoc }
+  answer -.- policy`,
+  },
+  {
+    id: 'tpl-json-order',
+    type: 'json',
+    title: 'JSON Belgesi',
+    description: 'İç içe JSON yapısının kutular halinde çizimi.',
+    titleEn: 'JSON Document',
+    descriptionEn: 'A nested JSON structure drawn as boxes.',
+    code: `json
+{
+  "siparis": {
+    "id": "A-1042",
+    "durum": "kargoda",
+    "toplam": 129.95
+  },
+  "musteri": {
+    "ad": "Ayşe Yılmaz",
+    "sehir": "İstanbul",
+    "dogrulandi": true
+  },
+  "urunler": [
+    { "stokKodu": "P-1", "adet": 2 },
+    { "stokKodu": "P-7", "adet": 1 }
+  ],
+  "notlar": []
+}`,
+    codeEn: `json
+{
+  "order": {
+    "id": "A-1042",
+    "status": "shipped",
+    "total": 129.95
+  },
+  "customer": {
+    "name": "Ann Lee",
+    "city": "Oslo",
+    "verified": true
+  },
+  "items": [
+    { "sku": "P-1", "qty": 2 },
+    { "sku": "P-7", "qty": 1 }
+  ],
+  "notes": []
+}`,
+  },
+  {
+    id: 'tpl-yaml-services',
+    type: 'json',
+    title: 'YAML Belgesi',
+    description: 'Bir YAML hizmet tanımının diyagramı.',
+    titleEn: 'YAML Document',
+    descriptionEn: 'A YAML service definition as a diagram.',
+    code: `yaml
+servisler:
+  web:
+    image: nginx
+    ports: [80, 443]
+  db:
+    image: postgres
+    restart: always`,
+    codeEn: `yaml
+services:
+  web:
+    image: nginx
+    ports: [80, 443]
+  db:
+    image: postgres
+    restart: always`,
+  },
+  {
+    id: 'tpl-zenuml-orders',
+    type: 'zenuml',
+    title: 'ZenUML Sekansı',
+    description: 'İç içe çağrı bloklarıyla ZenUML diyagramı.',
+    titleEn: 'ZenUML Sequence',
+    descriptionEn: 'A ZenUML diagram with nested call blocks.',
+    code: `zenuml
+  @Actor Musteri as "Müşteri"
+  @Boundary Geçidi as "API Ağ Geçidi"
+  group Backend {
+    SiparisServisi
+    @Database SiparisDB as "Sipariş Veritabanı"
+  }
+  // Yeni bir sipariş verilir
+  Musteri->Geçidi: POST /orders
+  Geçidi.submit(cart) {
+    SiparisServisi.save(cart) {
+      SiparisDB.insert(cart)
+      return orderId
+    }
+    return receipt
+  }
+  Geçidi->Musteri: 201 Created`,
+    codeEn: `zenuml
+  @Actor Customer
+  @Boundary Gateway as "API Gateway"
+  group Backend {
+    OrderService
+    @Database OrdersDB as "Orders DB"
+  }
+  // Place a new order
+  Customer->Gateway: POST /orders
+  Gateway.submit(cart) {
+    OrderService.save(cart) {
+      OrdersDB.insert(cart)
+      return orderId
+    }
+    return receipt
+  }
+  Gateway->Customer: 201 Created`,
+  },
+  {
+    id: 'tpl-info',
+    type: 'info',
+    title: 'Bilgi',
+    description: 'Diyagramı çizen Mermaid sürümünü gösterir.',
+    titleEn: 'Info',
+    descriptionEn: 'Shows the Mermaid version that draws the diagram.',
+    code: `info
+  accTitle: Mermaid sürümü`,
+    codeEn: `info
+  accTitle: Mermaid version`,
+  },
 ]
 
 export const DEFAULT_TEMPLATE = TEMPLATES[0]

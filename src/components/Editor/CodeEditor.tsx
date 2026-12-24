@@ -14,6 +14,7 @@ import { lintGutter } from '@codemirror/lint'
 
 import { useDiagramStore } from '../../store/diagramStore'
 import { useSettingsStore } from '../../store/settingsStore'
+import { useUiStore } from '../../store/uiStore'
 import {
   mermaidLanguage,
   mermaidThemeExtensions,
@@ -34,6 +35,7 @@ export function CodeEditor({ className }: CodeEditorProps) {
   const setCode = useDiagramStore((s) => s.setCode)
   const theme = useSettingsStore((s) => s.theme)
   const editorFontSize = useSettingsStore((s) => s.editorFontSize)
+  const sourceSelection = useUiStore((s) => s.sourceSelection)
 
   // Ref render dışında güncellenir (React kuralı); dinleyici ve kurulum efektleri her zaman son kodu okur.
   const codeRef = useRef(code)
@@ -113,6 +115,21 @@ export function CodeEditor({ className }: CodeEditorProps) {
       })
     }
   }, [code])
+
+  // Sözdizimi ağacından tıklanan düğümün kaynak aralığı seçilir ve görünür kaydırılır.
+  useEffect(() => {
+    const view = viewRef.current
+    if (!view || !sourceSelection) return
+    // Kaynak o aradan beri kısalmış olabilir; seçim belgenin içinde kalsın.
+    const max = view.state.doc.length
+    const from = Math.min(sourceSelection.from, max)
+    const to = Math.min(sourceSelection.to, max)
+    view.dispatch({
+      selection: { anchor: from, head: to },
+      effects: EditorView.scrollIntoView(from, { y: 'center' }),
+    })
+    view.focus()
+  }, [sourceSelection])
 
   return (
     <div
