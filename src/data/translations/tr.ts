@@ -276,7 +276,10 @@ export const tr = {
     openFromSettings: 'Aç',
     pointerLabel: 'Diyagram görünümü',
     pointerDesc: 'Temalar, yerleşim ve eklentiler. Değişiklikleri anında görmek için önizlemenin yanında açılır.',
-    layoutSection: 'Yerleşim',
+    themeLabel: 'Tema',
+    markdownLabel: 'Markdown etiketleri',
+    layoutLabel: 'Yerleşim',
+    moreTitle: 'Diğer ayarlar',
     textSection: 'Metin görünümü',
   },
   layout: {

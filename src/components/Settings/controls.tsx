@@ -18,28 +18,32 @@ export function Section({
 export function Row({
   label,
   description,
+  hint,
   muted,
   stacked,
   children,
 }: {
   label: string
   description?: string
+  /** Açıklamayı satırda değil, satırın üzerine gelince ipucu olarak gösterir (yer kazanmak için) */
+  hint?: string
   muted?: boolean
-  /** Dar panelde denetim etiketin altına geçer */
+  /** Uzun açıklamalı ya da geniş denetimli satırlarda denetim etiketin altına, tam genişlikte geçer */
   stacked?: boolean
   children: React.ReactNode
 }) {
   return (
     <div
-      className={`flex gap-2 px-4 py-3 transition-opacity sm:items-center sm:gap-6 ${
-        stacked ? 'flex-col' : 'flex-col sm:flex-row sm:justify-between'
+      title={hint}
+      className={`flex flex-col gap-2 px-4 py-3 transition-opacity sm:items-center sm:gap-6 ${
+        stacked ? '' : 'sm:flex-row sm:justify-between'
       } ${muted ? 'opacity-60' : ''}`}
     >
       <div className="min-w-0">
         <div className="text-sm font-medium text-text">{label}</div>
         {description ? <div className="mt-0.5 text-xs text-text-subtle">{description}</div> : null}
       </div>
-      <div className={`min-w-0 ${stacked ? 'w-full' : 'shrink-0'}`}>{children}</div>
+      <div className={`min-w-0 ${stacked ? 'w-full' : 'w-full shrink-0 sm:w-auto'}`}>{children}</div>
     </div>
   )
 }
@@ -60,7 +64,7 @@ export function Select<T extends string>({
       aria-label={ariaLabel}
       value={value}
       onChange={(e) => onChange(e.target.value as T)}
-      className="h-8 w-full max-w-full rounded-lg border border-border bg-bg-surface px-2.5 text-xs font-medium text-text outline-none transition focus:border-primary sm:w-auto"
+      className="h-8 w-full rounded-lg border border-border bg-bg-surface px-2.5 text-xs font-medium text-text outline-none transition focus:border-primary sm:w-40"
     >
       {options.map(([optionValue, label]) => (
         <option key={optionValue} value={optionValue}>
@@ -76,11 +80,13 @@ export function TextInput({
   onChange,
   placeholder,
   ariaLabel,
+  className,
 }: {
   value: string
   onChange: (value: string) => void
   placeholder: string
   ariaLabel: string
+  className?: string
 }) {
   return (
     <input
@@ -91,7 +97,9 @@ export function TextInput({
       placeholder={placeholder}
       autoComplete="off"
       spellCheck={false}
-      className="h-8 w-full rounded-lg border border-border bg-bg-surface px-2.5 text-xs text-text outline-none transition placeholder:text-text-subtle focus:border-primary sm:w-64"
+      className={`h-8 w-full rounded-lg border border-border bg-bg-surface px-2.5 text-xs text-text outline-none transition placeholder:text-text-subtle focus:border-primary ${
+        className ?? 'sm:w-64'
+      }`}
     />
   )
 }
@@ -161,7 +169,7 @@ export function Toggle({
           }`}
         />
       </span>
-      <span className="text-xs font-medium text-text-muted">{label}</span>
+      {label ? <span className="text-xs font-medium text-text-muted">{label}</span> : null}
     </button>
   )
 }

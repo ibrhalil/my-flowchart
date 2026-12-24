@@ -50,6 +50,7 @@ import {
 import { importFromFile } from '../../services/importers/fileReader'
 import { LONG_LINK_THRESHOLD, deliverShareLink, encodeShare } from '../../services/share/shareLink'
 import { useTranslation } from '../../lib/i18n'
+import type { TranslationKey } from '../../lib/i18nRuntime'
 import { IconButton, Button } from '../ui/Button'
 import { MenuItem } from '../ui/MenuItem'
 import { Tooltip } from '../Layout/Tooltip'
@@ -575,6 +576,34 @@ export function DiagramPreview() {
     [loadProject, setToast, t],
   )
 
+  const viewSwitcher = (
+    <ViewSwitcher view={view} onChange={(next) => applySettings({ previewFormat: next })} />
+  )
+  const viewHint =
+    view === 'text' ? (
+      <>
+        <span className="flex min-w-0 flex-1 items-start gap-1.5">
+          <TextIcon size={13} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+          <span className="min-w-0">{t('preview.textHint')}</span>
+        </span>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={handleCopyText}
+          disabled={!textFresh}
+          className="shrink-0"
+        >
+          <Copy size={12} aria-hidden />
+          {t('preview.copyText')}
+        </Button>
+      </>
+    ) : view === 'tree' ? (
+      <span className="flex min-w-0 flex-1 items-start gap-1.5">
+        <ListTree size={13} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+        <span className="min-w-0">{t('preview.treeHint')}</span>
+      </span>
+    ) : null
+
   return (
     <div
       ref={containerRef}
@@ -595,8 +624,7 @@ export function DiagramPreview() {
         resetView={resetView}
         onFit={applyFit}
         zoomDisabled={isTree}
-        view={view}
-        onViewChange={(next) => applySettings({ previewFormat: next })}
+        switcher={viewSwitcher}
         panelOpen={panelOpen}
         onTogglePanel={() => setPanelOpen(!panelOpen)}
         onImport={() => fileInputRef.current?.click()}
@@ -614,6 +642,13 @@ export function DiagramPreview() {
         textReady={canExportText}
         exportingText={exportingText}
         imagesReady={imagesFresh && !exportingPng}
+        imageHint={
+          imagesFresh && !exportingPng
+            ? undefined
+            : view === 'svg'
+              ? t('preview.imagesStale')
+              : t('preview.imagesNeedSvg')
+        }
         exportingPng={exportingPng}
       />
 
@@ -625,19 +660,12 @@ export function DiagramPreview() {
         className="hidden"
       />
 
+      {viewHint ? <ViewHint>{viewHint}</ViewHint> : null}
+
       <div className="relative flex min-h-0 flex-1">
+        {/* Panel, düğmesinin yanında olması için önizlemenin sol kenarına yaslanır. */}
+        {panelOpen ? <DiagramSettingsPanel onClose={() => setPanelOpen(false)} /> : null}
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-          {view === 'text' ? (
-            <ViewHint icon={<TextIcon size={13} aria-hidden />}>
-              <span className="min-w-0 flex-1">{t('preview.textHint')}</span>
-              <Button size="sm" variant="ghost" onClick={handleCopyText} disabled={!textFresh} className="shrink-0">
-                <Copy size={12} aria-hidden />
-                {t('preview.copyText')}
-              </Button>
-            </ViewHint>
-          ) : view === 'tree' ? (
-            <ViewHint icon={<ListTree size={13} aria-hidden />}>{t('preview.treeHint')}</ViewHint>
-          ) : null}
 
           <div
             ref={scrollRef}
@@ -671,9 +699,10 @@ export function DiagramPreview() {
                 <div className="p-6 text-sm text-text-subtle">{t('preview.treeUnavailable')}</div>
               )
             ) : visibleRender ? (
-              <div className="flex min-h-full min-w-full items-center justify-center p-8">
+              <div className="flex min-h-full min-w-full p-8">
+                {/* `m-auto`: içerik sığarsa ortalar, sığmazsa boşlukları sıfırlar; taşma yalnız kaydırılabilir yönde olur. */}
                 <div
-                  className="relative shrink-0"
+                  className="relative m-auto shrink-0"
                   style={{
                     width: contentSize ? `${(contentSize.width + 2 * cardPad) * zoom}px` : undefined,
                     height: contentSize ? `${(contentSize.height + 2 * cardPad) * zoom}px` : undefined,
@@ -696,9 +725,10 @@ export function DiagramPreview() {
                       // `display: contents`: sarmalayıcı kutu üretmez, SVG kartın doğrudan çocuğu gibi dizilir.
                       <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: visibleRender.svg }} />
                     ) : (
-                      <div ref={textRef}>
+                      // `max-content`: ölçüm kartın eski genişliğinden etkilenmesin, blok kendi doğal boyutunu versin.
+                      <div ref={textRef} style={{ width: 'max-content' }}>
                         <div
-                          className="flex items-center gap-1.5 border-b border-white/10 px-4 py-1.5 font-mono text-2xs"
+                          className="flex items-center gap-1.5 whitespace-nowrap border-b border-white/10 px-4 py-1.5 font-mono text-2xs"
                           style={{ color: TEXT_SURFACE.muted }}
                         >
                           <Terminal size={11} aria-hidden />
@@ -717,8 +747,10 @@ export function DiagramPreview() {
                 </div>
               </div>
             ) : !error ? (
-              <div className="p-6 text-sm text-text-subtle">
-                {code.trim() ? t('preview.previewNotReady') : t('preview.emptyHint')}
+              <div className="flex min-h-full min-w-full p-8">
+                <div className="m-auto p-6 text-sm text-text-subtle">
+                  {code.trim() ? t('preview.previewNotReady') : t('preview.emptyHint')}
+                </div>
               </div>
             ) : null}
 
@@ -742,8 +774,6 @@ export function DiagramPreview() {
             ) : null}
           </div>
         </div>
-
-        {panelOpen ? <DiagramSettingsPanel onClose={() => setPanelOpen(false)} /> : null}
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-border bg-bg-surface px-3 py-1.5 text-xs text-text-subtle">
@@ -854,9 +884,8 @@ interface ToolbarProps {
   onFit: () => void
   /** Yakınlaştırma anlamsız olan görünümde (sözdizimi ağacı) denetimler kapatılır. */
   zoomDisabled: boolean
-  /** Önizleme biçimi: çizim, metin (ASCII) çıktı ya da sözdizimi ağacı */
-  view: PreviewFormat
-  onViewChange: (view: PreviewFormat) => void
+  /** Önizleme seçicisi (Diyagram · Metin · Sözdizimi ağacı); sağdaki işlem düğmelerinin önünde durur */
+  switcher: React.ReactNode
   panelOpen: boolean
   onTogglePanel: () => void
   onImport: () => void
@@ -876,6 +905,8 @@ interface ToolbarProps {
   exportingText: boolean
   /** PNG/SVG dışa aktarımı güncel render'a denk mi? */
   imagesReady: boolean
+  /** Görsel dışa aktarım kapalıyken nedeni (metin/ağaç görünümü ya da bekleyen çizim) */
+  imageHint?: string
   exportingPng: boolean
 }
 
@@ -898,14 +929,8 @@ function Toolbar(props: ToolbarProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [exportMenu])
 
-  const isText = props.view === 'text'
-  const isTree = props.view === 'tree'
   const imageItemClass = props.imagesReady ? '' : 'opacity-50'
-  const imageHint = props.imagesReady
-    ? undefined
-    : isText || isTree
-      ? t('preview.imagesNeedSvg')
-      : t('preview.imagesStale')
+  const imageHint = props.imageHint
 
   return (
     <div className="@container flex items-center gap-1 border-b border-border bg-bg-surface px-3 py-2">
@@ -952,47 +977,20 @@ function Toolbar(props: ToolbarProps) {
       >
         <Frame />
       </IconButton>
-
       <div className="mx-0.5 h-5 w-px bg-border" />
-
-      <div
-        role="group"
-        aria-label={t('preview.viewLabel')}
-        className="inline-flex rounded-lg border border-border bg-bg-subtle p-0.5"
+      <IconButton
+        label={t('diagramPanel.openTooltip')}
+        side="bottom"
+        variant={props.panelOpen ? 'primary' : 'ghost'}
+        aria-pressed={props.panelOpen}
+        onClick={props.onTogglePanel}
       >
-        <ViewButton
-          active={props.view === 'svg'}
-          label={t('preview.viewDiagram')}
-          onClick={() => props.onViewChange('svg')}
-        >
-          <Waypoints />
-        </ViewButton>
-        <ViewButton
-          active={props.view === 'text'}
-          label={t('preview.viewText')}
-          onClick={() => props.onViewChange('text')}
-        >
-          <TextIcon />
-        </ViewButton>
-        <ViewButton
-          active={props.view === 'tree'}
-          label={t('preview.viewTree')}
-          onClick={() => props.onViewChange('tree')}
-        >
-          <ListTree />
-        </ViewButton>
-      </div>
+        <SlidersHorizontal />
+      </IconButton>
 
       <div className="relative ml-auto flex items-center gap-1.5">
-        <IconButton
-          label={t('diagramPanel.openTooltip')}
-          side="bottom"
-          variant={props.panelOpen ? 'primary' : 'ghost'}
-          aria-pressed={props.panelOpen}
-          onClick={props.onTogglePanel}
-        >
-          <SlidersHorizontal />
-        </IconButton>
+        {props.switcher}
+        <div className="mx-0.5 h-5 w-px bg-border" />
         <IconButton
           label={t('share.tooltip')}
           side="bottom"
@@ -1092,40 +1090,56 @@ function Toolbar(props: ToolbarProps) {
   )
 }
 
-/** Biçim düğmesi: dar araç çubuğunda yalnız simge, genişlikte yanında adı. */
-function ViewButton({
-  active,
-  label,
-  onClick,
-  children,
+const VIEWS: readonly (readonly [PreviewFormat, TranslationKey, React.ComponentType<{ className?: string }>])[] = [
+  ['svg', 'preview.viewDiagram', Waypoints],
+  ['text', 'preview.viewText', TextIcon],
+  ['tree', 'preview.viewTree', ListTree],
+]
+
+/** Önizleme seçicisi. Dar araç çubuğunda etiketler gizlenir (yalnız simge + ipucu). */
+function ViewSwitcher({
+  view,
+  onChange,
 }: {
-  active: boolean
-  label: string
-  onClick: () => void
-  children: React.ReactNode
+  view: PreviewFormat
+  onChange: (view: PreviewFormat) => void
 }) {
+  const { t } = useTranslation()
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      title={label}
-      onClick={onClick}
-      className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:h-4 [&_svg]:w-4 ${
-        active ? 'bg-primary text-on-primary shadow-sm' : 'text-text-muted hover:text-primary'
-      }`}
+    <div
+      role="group"
+      aria-label={t('preview.viewLabel')}
+      className="inline-flex shrink-0 rounded-lg border border-border bg-bg-subtle p-0.5"
     >
-      {children}
-      <span className="hidden @2xl:inline">{label}</span>
-    </button>
+      {VIEWS.map(([id, labelKey, Icon]) => {
+        const label = t(labelKey)
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={view === id}
+            title={label}
+            onClick={() => onChange(id)}
+            className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition [&_svg]:h-4 [&_svg]:w-4 ${
+              view === id ? 'bg-primary text-on-primary shadow-sm' : 'text-text-muted hover:text-primary'
+            }`}
+          >
+            <Icon />
+            <span className="hidden @2xl:inline">{label}</span>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
-/** Metin ve ağaç görünümünün ne olduğunu tek satırda açıklar. */
-function ViewHint({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+/** Görünümün ne olduğunu açıklayan satır (metin ve ağaç görünümünde); metin sarmalansa da düğme sağda kalır. */
+function ViewHint({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex shrink-0 items-center gap-2 border-b border-border bg-bg-subtle/70 px-3 py-1.5 text-xs leading-relaxed text-text-muted">
-      <span className="shrink-0 text-primary">{icon}</span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">{children}</div>
+    <div className="flex shrink-0 items-center border-b border-border bg-bg-subtle/70 px-3 py-1.5">
+      <div className="flex min-w-0 flex-1 items-center gap-3 text-xs leading-relaxed text-text-muted">
+        {children}
+      </div>
     </div>
   )
 }

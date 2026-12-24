@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 
 import { useSettingsStore } from '../../store/settingsStore'
 import { DIAGRAM_PRESETS, matchingPreset } from '../../data/diagramPresets'
@@ -41,9 +41,10 @@ const CHARSET_LABELS: Record<AsciiCharset, TranslationKey> = {
 }
 
 /**
- * Diyagramın görünümünü değiştiren ayarlar; önizlemenin yanında açılır, bu yüzden her değişiklik
- * kapatıp açmadan görülür. Uygulama ayarları (arayüz teması, editör, dışa aktarım…) Ayarlar
- * penceresinde kalır.
+ * Diyagramın görünümünü değiştiren ayarlar; önizlemenin sol kenarında açılır, bu yüzden her
+ * değişiklik kapatıp açmadan görülür. Sık kullanılanlar tek bakışta durur, açıklamalar satırın
+ * ipucunda; seyrek kullanılanlar "Diğer ayarlar" altında katlıdır. Uygulama ayarları (arayüz
+ * teması, editör, dışa aktarım…) Ayarlar penceresinde kalır.
  */
 export function DiagramSettingsPanel({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
@@ -63,7 +64,7 @@ export function DiagramSettingsPanel({ onClose }: { onClose: () => void }) {
   return (
     <aside
       aria-label={t('diagramPanel.title')}
-      className="absolute inset-y-0 right-0 z-20 flex w-[88%] max-w-xs flex-col border-l border-border bg-bg-surface shadow-xl md:static md:z-auto md:w-80 md:max-w-none md:shadow-none"
+      className="absolute inset-y-0 left-0 z-20 flex w-[92%] max-w-sm flex-col border-r border-border bg-bg-surface shadow-xl md:static md:z-auto md:w-[clamp(22rem,45%,27rem)] md:max-w-none md:shadow-none"
     >
       <div className="flex items-center justify-between border-b border-border px-4 py-2">
         <h2 className="text-sm font-semibold text-text">{t('diagramPanel.title')}</h2>
@@ -79,13 +80,12 @@ export function DiagramSettingsPanel({ onClose }: { onClose: () => void }) {
             {DIAGRAM_PRESETS.map((preset) => {
               const isActive = active?.id === preset.id
               const name = t(`presets.${preset.id}`)
-              const desc = t(`presets.${preset.id}Desc`)
               return (
                 <button
                   key={preset.id}
                   type="button"
                   aria-pressed={isActive}
-                  title={desc}
+                  title={t(`presets.${preset.id}Desc`)}
                   onClick={() => apply(preset.settings)}
                   className={`flex flex-col items-center gap-1.5 rounded-lg border px-1 py-2 text-center transition ${
                     isActive
@@ -127,7 +127,7 @@ export function DiagramSettingsPanel({ onClose }: { onClose: () => void }) {
         </section>
 
         <Section title={t('settings.appearance')}>
-          <Row label={t('settings.diagramTheme')} description={t('settings.diagramThemeDesc')} stacked>
+          <Row label={t('diagramPanel.themeLabel')} hint={t('settings.diagramThemeDesc')}>
             <Select<DiagramTheme>
               ariaLabel={t('settings.diagramTheme')}
               value={diagramTheme}
@@ -140,7 +140,7 @@ export function DiagramSettingsPanel({ onClose }: { onClose: () => void }) {
               onChange={(value) => apply({ diagramTheme: value })}
             />
           </Row>
-          <Row label={t('settings.lineHops')} description={t('settings.lineHopsDesc')} stacked>
+          <Row label={t('settings.lineHops')} hint={t('settings.lineHopsDesc')}>
             <SegmentedGroup>
               {LINE_HOPS.map((value) => (
                 <Segmented
@@ -153,54 +153,31 @@ export function DiagramSettingsPanel({ onClose }: { onClose: () => void }) {
               ))}
             </SegmentedGroup>
           </Row>
-          <Row label={t('settings.handDrawn')} description={t('settings.handDrawnDesc')} stacked>
+          <Row label={t('settings.handDrawn')} hint={t('settings.handDrawnDesc')}>
             <Toggle
               checked={handDrawn}
               onChange={(value) => apply({ handDrawn: value })}
-              label={handDrawn ? t('settings.on') : t('settings.off')}
+              label=""
               ariaLabel={t('settings.handDrawn')}
             />
           </Row>
-          <Row
-            label={t('settings.markdownLabels')}
-            description={t('settings.markdownLabelsDesc')}
-            stacked
-          >
+          <Row label={t('diagramPanel.markdownLabel')} hint={t('settings.markdownLabelsDesc')}>
             <Toggle
               checked={markdownLabels}
               onChange={(value) => apply({ markdownLabels: value })}
-              label={markdownLabels ? t('settings.on') : t('settings.off')}
+              label=""
               ariaLabel={t('settings.markdownLabels')}
             />
           </Row>
-          <Row label={t('settings.math')} description={t('settings.mathDesc')} stacked>
+          <Row label={t('settings.math')} hint={t('settings.mathDesc')}>
             <Toggle
               checked={math}
               onChange={(value) => apply({ math: value })}
-              label={math ? t('settings.on') : t('settings.off')}
+              label=""
               ariaLabel={t('settings.math')}
             />
           </Row>
-          <Row label={t('settings.iconPacks')} description={t('settings.iconPacksDesc')} stacked>
-            <TextInput
-              ariaLabel={t('settings.iconPacks')}
-              value={iconPacks}
-              onChange={(value) => apply({ iconPacks: value })}
-              placeholder={t('settings.iconPacksPlaceholder')}
-            />
-          </Row>
-          <Row label={t('settings.fontFamily')} description={t('settings.fontFamilyDesc')} stacked>
-            <TextInput
-              ariaLabel={t('settings.fontFamily')}
-              value={fontFamily}
-              onChange={(value) => apply({ fontFamily: value })}
-              placeholder={t('settings.fontFamilyPlaceholder')}
-            />
-          </Row>
-        </Section>
-
-        <Section title={t('diagramPanel.layoutSection')}>
-          <Row label={t('settings.layout')} description={t('settings.layoutDesc')} stacked>
+          <Row label={t('diagramPanel.layoutLabel')} hint={t('settings.layoutDesc')}>
             <Select
               ariaLabel={t('settings.layout')}
               value={layout}
@@ -212,34 +189,66 @@ export function DiagramSettingsPanel({ onClose }: { onClose: () => void }) {
           </Row>
         </Section>
 
-        <Section title={t('diagramPanel.textSection')}>
-          <Row label={t('settings.textCharset')} description={t('settings.textCharsetDesc')} stacked>
-            <SegmentedGroup>
-              {ASCII_CHARSETS.map((value) => (
-                <Segmented
-                  key={value}
-                  active={asciiCharset === value}
-                  onClick={() => apply({ asciiCharset: value })}
-                >
-                  {t(CHARSET_LABELS[value])}
-                </Segmented>
-              ))}
-            </SegmentedGroup>
-          </Row>
-          <Row label={t('settings.textWidth')} description={t('settings.textWidthDesc')} stacked>
-            <SegmentedGroup>
-              {TEXT_WIDTHS.map((value) => (
-                <Segmented
-                  key={value}
-                  active={asciiMaxWidth === value}
-                  onClick={() => apply({ asciiMaxWidth: value })}
-                >
-                  {value === 0 ? t('settings.textWidthAuto') : value}
-                </Segmented>
-              ))}
-            </SegmentedGroup>
-          </Row>
-        </Section>
+        <details className="group rounded-lg border border-border">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-text [&::-webkit-details-marker]:hidden">
+            {t('diagramPanel.moreTitle')}
+            <ChevronDown
+              size={14}
+              aria-hidden
+              className="text-text-subtle transition group-open:rotate-180"
+            />
+          </summary>
+          <div className="divide-y divide-border border-t border-border">
+            <Row
+              label={t('settings.iconPacks')}
+              description={t('settings.iconPacksDesc')}
+              stacked
+            >
+              <TextInput
+                ariaLabel={t('settings.iconPacks')}
+                value={iconPacks}
+                onChange={(value) => apply({ iconPacks: value })}
+                placeholder={t('settings.iconPacksPlaceholder')}
+                className=""
+              />
+            </Row>
+            <Row label={t('settings.fontFamily')} description={t('settings.fontFamilyDesc')} stacked>
+              <TextInput
+                ariaLabel={t('settings.fontFamily')}
+                value={fontFamily}
+                onChange={(value) => apply({ fontFamily: value })}
+                placeholder={t('settings.fontFamilyPlaceholder')}
+                className=""
+              />
+            </Row>
+            <Row label={t('settings.textCharset')} hint={t('settings.textCharsetDesc')}>
+              <SegmentedGroup>
+                {ASCII_CHARSETS.map((value) => (
+                  <Segmented
+                    key={value}
+                    active={asciiCharset === value}
+                    onClick={() => apply({ asciiCharset: value })}
+                  >
+                    {t(CHARSET_LABELS[value])}
+                  </Segmented>
+                ))}
+              </SegmentedGroup>
+            </Row>
+            <Row label={t('settings.textWidth')} hint={t('settings.textWidthDesc')}>
+              <SegmentedGroup>
+                {TEXT_WIDTHS.map((value) => (
+                  <Segmented
+                    key={value}
+                    active={asciiMaxWidth === value}
+                    onClick={() => apply({ asciiMaxWidth: value })}
+                  >
+                    {value === 0 ? t('settings.textWidthAuto') : value}
+                  </Segmented>
+                ))}
+              </SegmentedGroup>
+            </Row>
+          </div>
+        </details>
       </div>
     </aside>
   )

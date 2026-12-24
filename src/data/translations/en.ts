@@ -276,7 +276,10 @@ export const en = {
     openFromSettings: 'Open',
     pointerLabel: 'Diagram look',
     pointerDesc: 'Themes, layout and plugins. It opens next to the preview, so you see every change at once.',
-    layoutSection: 'Layout',
+    themeLabel: 'Theme',
+    markdownLabel: 'Markdown labels',
+    layoutLabel: 'Layout',
+    moreTitle: 'More settings',
     textSection: 'Text view',
   },
   layout: {

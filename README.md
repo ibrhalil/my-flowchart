@@ -38,7 +38,7 @@ My Flowchart is a clean, fast interface for creating flowcharts, sequence diagra
 
 - **Live preview** — the diagram updates as you type; on a temporary syntax error the last valid diagram stays on screen
 - **34 diagram types** — every first-party Mermaid 13 type: flowchart (including swimlanes and embedded diagrams), sequence, class, state, ER, gantt, pie, journey, git, mindmap, timeline, quadrant, requirement, architecture, xychart, block, kanban, C4, Sankey, packet, treemap, radar, railroad, fishbone (Ishikawa), Venn, Wardley, Cynefin, use case, tree view, event modeling, agent flow, JSON/YAML, ZenUML and info
-- **Three preview formats** — the diagram; a **text view** (Mermaid 13 draws any diagram type as Unicode or pure-ASCII art in a terminal-style card: copy it or export it as `.txt`); and the **syntax tree**, which shows how Mermaid reads your source — node by node, with source positions. Click a tree node to select it in the editor
+- **Three preview formats** — the diagram; a **text view** (Mermaid 13 draws any diagram type as Unicode or pure-ASCII art in a terminal-style card: copy it or export it as `.txt`); and the **syntax tree**, which shows how Mermaid reads your source — node by node, with source positions. Click a tree node to select it in the editor. The card always measures the real size of what it shows, so a text that grows after an edit is refitted, and when you zoom in every edge stays reachable with the scrollbars
 - **Render warnings** — when Mermaid ignores or changes something (a removed config key, an unknown icon, HTML it cannot draw…), the status bar lists each warning with Mermaid's explanation
 - CodeMirror 6 based editor (folding, search, line numbers)
 - **Syntax linter** — catches non-ASCII node IDs and unquoted labels, and fixes them with one click
@@ -46,7 +46,7 @@ My Flowchart is a clean, fast interface for creating flowcharts, sequence diagra
 
 **Diagram look**
 
-- **A panel next to the preview** — the diagram theme, layout, line crossings and plugins live in a panel beside the diagram instead of behind the Settings window, so every change is visible as you make it (on phones it opens as a sheet over the preview)
+- **A panel next to the preview** — the diagram theme, layout, line crossings and plugins live in a panel on the left edge of the preview instead of behind the Settings window, so every change is visible as you make it. Its button sits right after *Fit to screen*. The often-used options sit in one short list (explanations appear as tooltips) and the rest fold under *More settings*; the panel grows with the preview width. On phones the panel opens as a sheet over the preview
 - **Three ready-made looks** — Modern (indigo, clean lines), Classic (lavender, the familiar Mermaid look) and Hand-drawn (green pencil sketch). Pick one and fine-tune it below
 
 **Templates and new documents**
