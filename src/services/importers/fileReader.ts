@@ -54,10 +54,11 @@ export function importFromJson(text: string): ImportOutcome {
     title: safeString(candidate.title),
     description: safeString(candidate.description),
     theme: safeTheme(candidate.theme),
+    // Aralık, ayar deposundaki doğrulamayla aynı olmalı (1–4).
     pngScale:
       typeof candidate.pngScale === 'number' &&
       Number.isFinite(candidate.pngScale) &&
-      candidate.pngScale > 0 &&
+      candidate.pngScale >= 1 &&
       candidate.pngScale <= 4
         ? candidate.pngScale
         : undefined,

@@ -85,7 +85,6 @@ async function pipeThrough(
 
 export const isShareHash = (hash: string): boolean => hash.startsWith(HASH_PREFIX)
 
-/** Belgeyi, açan kişinin içeriği görebileceği tek bir bağlantıya kodlar. */
 export async function encodeShare(project: SharedProject): Promise<string> {
   const payload = JSON.stringify({
     t: project.title,

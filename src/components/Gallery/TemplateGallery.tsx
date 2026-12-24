@@ -20,7 +20,6 @@ interface TemplateGalleryProps {
 export function TemplateGallery({ open, onClose, mode = 'browse' }: TemplateGalleryProps) {
   const loadProject = useDiagramStore((s) => s.loadProject)
   const newDocument = useDiagramStore((s) => s.newDocument)
-  const setToast = useDiagramStore((s) => s.setToast)
   const [filter, setFilter] = useState<DiagramType | 'all'>('all')
   const [query, setQuery] = useState('')
   const { locale, dict, t } = useTranslation()
@@ -69,9 +68,15 @@ export function TemplateGallery({ open, onClose, mode = 'browse' }: TemplateGall
     onClose()
   }
 
+  // Bildirim `loadProject`'e verilir: sonradan setToast yedekleme hatası uyarısını ezerdi.
   const apply = (code: string, title: string, description: string) => {
-    loadProject({ code, title, description })
-    setToast(t('gallery.toastLoad', { title }))
+    loadProject({
+      code,
+      title,
+      description,
+      backupCurrent: true,
+      notice: t('gallery.toastLoad', { title }),
+    })
     close()
   }
 

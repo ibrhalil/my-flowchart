@@ -19,8 +19,7 @@ export function Toast() {
   useEffect(() => {
     if (!toast) return
     setVisible(true)
-    // İki zamanlayıcıyı da temizle: yeni toast eski çıkış animasyonunun
-    // içine düşerse eski zamanlayıcı yeni bildirimi silmesin.
+    // İki zamanlayıcı da temizlenir: eskisi yeni bildirimi erken silmesin.
     const hide = setTimeout(() => setVisible(false), 3000)
     const clear = setTimeout(() => setToast(null), 3200)
     return () => {

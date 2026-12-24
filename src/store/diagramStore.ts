@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-import { DEFAULT_TEMPLATE } from '../data/templates'
+import { DEFAULT_TEMPLATE, TEMPLATES } from '../data/templates'
 import type { HistoryEntry, AppTheme } from '../types/project'
 import { rt, getRuntimeLocale } from '../lib/i18nRuntime'
 import { useSettingsStore } from './settingsStore'
@@ -75,11 +75,15 @@ let writesBlocked = false
 
 const newHistoryId = () => `h-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 
-/** Boş belge ya da hiç dokunulmamış varsayılan şablon yedeklenmeye değmez (geçmiş gereksiz dolmasın). */
+const TEMPLATE_CODES = new Set(
+  TEMPLATES.flatMap((tpl) => [tpl.code, tpl.codeEn ?? '']).map((code) => code.trim()),
+)
+
+/** Boş belge ya da değiştirilmemiş hazır şablon yedeklenmeye değmez (geçmiş gereksiz dolmasın). */
 function isWorthBackingUp(s: DiagramState): boolean {
   const code = s.code.trim()
   if (!code) return false
-  return code !== DEFAULT_TEMPLATE.code.trim() && code !== (DEFAULT_TEMPLATE.codeEn ?? '').trim()
+  return !TEMPLATE_CODES.has(code)
 }
 
 /** Kaydedilmemiş düzenlemeyi geçmişe alır; yazma başarısızsa true döner. */
@@ -115,7 +119,6 @@ export const useDiagramStore = create<DiagramState>((set, get) => ({
       }
     }
 
-    // Kullanıcı düzenlemesi kaybolmasın diye mevcut durum önce geçmişe alınır.
     if (p.backupCurrent && isWorthBackingUp(get())) set({ dirty: true })
     const backupFailed = backupDirtyState(get)
 
@@ -212,14 +215,16 @@ export const useDiagramStore = create<DiagramState>((set, get) => ({
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null
 
-// Bu sekmenin depoda bildiği son taslak zamanı; daha yeni bir kayıt başka sekmeden gelmiştir.
-let knownDraftUpdatedAt = initial.updatedAt
+// Bu sekmenin depoya yazdığı ya da açılışta okuduğu son taslak (ham metin); depodaki metin farklıysa
+// başka sekme yazmıştır. Zaman damgasına güvenilmez: geciken zamanlayıcı, eski tarihli taslağı sonra yazar.
+let knownDraftRaw: string | null = draftStorage.readRawDraft()
 
 /** Başka sekmenin yazdığı taslağı, üzerine yazmadan önce geçmişe alır (veri kaybı olmasın). */
 function backupOtherTabDraft(current: DiagramState): void {
+  const raw = draftStorage.readRawDraft()
+  if (raw === null || raw === knownDraftRaw) return
   const other = draftStorage.loadDraft()
   if (!other || typeof other.code !== 'string') return
-  if (typeof other.updatedAt !== 'number' || other.updatedAt <= knownDraftUpdatedAt) return
   const same =
     other.code === current.code &&
     (other.title ?? '') === current.title &&
@@ -230,7 +235,7 @@ function backupOtherTabDraft(current: DiagramState): void {
     title: other.title ?? '',
     description: other.description ?? '',
     code: other.code,
-    savedAt: other.updatedAt,
+    savedAt: typeof other.updatedAt === 'number' ? other.updatedAt : Date.now(),
   })
   if (res.ok) {
     useDiagramStore.setState({ history: res.entries, toast: rt('toasts.otherTabBackedUp') })
@@ -263,13 +268,14 @@ function writeDraftNow(): void {
   if (writesBlocked) return
   const s = useDiagramStore.getState()
   backupOtherTabDraft(s)
-  const ok = draftStorage.saveDraft({
+  const raw = draftStorage.saveDraft({
     title: s.title,
     description: s.description,
     code: s.code,
     updatedAt: s.updatedAt,
   })
-  if (ok) knownDraftUpdatedAt = s.updatedAt
+  const ok = raw !== null
+  if (ok) knownDraftRaw = raw
   const wasError = s.draftState === 'error'
   useDiagramStore.setState({ draftState: ok ? 'saved' : 'error' })
   if (!ok && !wasError) {

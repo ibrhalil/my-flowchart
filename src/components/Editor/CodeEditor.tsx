@@ -35,8 +35,11 @@ export function CodeEditor({ className }: CodeEditorProps) {
   const theme = useSettingsStore((s) => s.theme)
   const editorFontSize = useSettingsStore((s) => s.editorFontSize)
 
+  // Ref render dışında güncellenir (React kuralı); dinleyici ve kurulum efektleri her zaman son kodu okur.
   const codeRef = useRef(code)
-  codeRef.current = code
+  useEffect(() => {
+    codeRef.current = code
+  }, [code])
 
   useEffect(() => {
     if (!hostRef.current) return
@@ -100,7 +103,6 @@ export function CodeEditor({ className }: CodeEditorProps) {
     view.dom.style.fontSize = `${editorFontSize}px`
   }, [editorFontSize])
 
-  // Dış kaynak değişti (import/template) → editörü güncelle
   useEffect(() => {
     const view = viewRef.current
     if (!view) return

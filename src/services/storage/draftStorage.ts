@@ -16,22 +16,28 @@ export function loadDraft(): Partial<ProjectFile> | null {
   }
 }
 
-/** Taslağı yazar. Depolama yazılamazsa false döner (sessizce yutulmaz). */
+export function readRawDraft(): string | null {
+  try {
+    return localStorage.getItem(DRAFT_KEY)
+  } catch {
+    return null
+  }
+}
+
+/** Taslağı yazar; depoya yazılan ham metni, yazılamazsa null döner. */
 export function saveDraft(
   project: Pick<ProjectFile, 'title' | 'description' | 'code' | 'updatedAt'>,
-): boolean {
+): string | null {
   try {
-    localStorage.setItem(
-      DRAFT_KEY,
-      JSON.stringify({
-        title: project.title,
-        description: project.description,
-        code: project.code,
-        updatedAt: project.updatedAt,
-      }),
-    )
-    return true
+    const raw = JSON.stringify({
+      title: project.title,
+      description: project.description,
+      code: project.code,
+      updatedAt: project.updatedAt,
+    })
+    localStorage.setItem(DRAFT_KEY, raw)
+    return raw
   } catch {
-    return false
+    return null
   }
 }

@@ -111,16 +111,33 @@ async function renderOne(code: string, theme: AppTheme): Promise<string> {
       rect.setAttribute('style', `opacity:1;fill:${fill};stroke:none;`)
     }
   } catch {
-    // Post-processing kozmetiktir; hata halinde SVG olduğu gibi kullanılır.
   }
 
   return new XMLSerializer().serializeToString(svgEl)
 }
 
-export function renderMermaid(code: string, theme: AppTheme): Promise<string> {
+class RenderCancelledError extends Error {
+  constructor() {
+    super('Render cancelled')
+    this.name = 'RenderCancelledError'
+  }
+}
+
+/**
+ * Diyagramı çizer. `signal` iptal edilen iş sırası gelmeden atlanır (reddedilir); aksi halde
+ * her tuş vuruşunun çizimi sıraya dizilir ve son çizimi geciktirir.
+ */
+export function renderMermaid(
+  code: string,
+  theme: AppTheme,
+  signal?: AbortSignal,
+): Promise<string> {
   // Mermaid paylaşılan DOM ve yapılandırma kullanır; eşzamanlı çizimler
   // birbirlerinin geçici SVG'sini silip firstChild hatasına yol açabilir.
-  const result = renderQueue.then(() => renderOne(code, theme))
+  const result = renderQueue.then(() => {
+    if (signal?.aborted) throw new RenderCancelledError()
+    return renderOne(code, theme)
+  })
   renderQueue = result.then(() => undefined, () => undefined)
   return result
 }

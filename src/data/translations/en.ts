@@ -209,6 +209,7 @@ export const en = {
     normalizeUnchanged: 'ASCII-safe: already valid.',
     normalizeDone: 'Fixed{detail}.',
     normalizeFailed: 'The fix result could not be validated; source unchanged.',
+    normalizeStale: 'The source changed while validating; the fix was not applied. Try again.',
     normalizeIdUnit: 'IDs',
     normalizeLabelUnit: 'labels',
     newTooltip: 'New diagram',

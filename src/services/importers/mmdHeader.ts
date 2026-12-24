@@ -31,7 +31,6 @@ export function extractLeadingDescription(code: string): { description: string |
   return { description, code: frontmatter + lines.slice(i).join('\n').replace(/^\n+/, '') }
 }
 
-/** Açıklamayı dosyanın başına `%%` yorumları olarak yazar; zaten aynı başlıkla başlıyorsa dokunmaz. */
 export function withLeadingDescription(code: string, description: string | undefined): string {
   const text = description?.trim()
   if (!text) return code

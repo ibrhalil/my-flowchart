@@ -127,7 +127,6 @@ export function Tooltip({ label, children, side = 'top', delay = 0, className }:
         onPointerLeave={hide}
         onPointerDown={hide}
         onFocus={(e) => {
-          // Programatik odak geri dönüşü tooltip'i faresiz açıp takılı bırakır (bkz. tooltipFocus).
           if (isTooltipFocusOpenSuppressed()) return
           // Fare tıklamasıyla gelen odak klavye odağı değildir; yalnızca klavye için aç.
           if (!e.target.matches(':focus-visible')) return

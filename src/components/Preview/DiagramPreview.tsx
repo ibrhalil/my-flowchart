@@ -113,22 +113,22 @@ export function DiagramPreview() {
   useEffect(() => {
     let cancelled = false
     if (!debouncedCode.trim()) {
-      // Boş belge hata değil; önizleme yalnızca ipucu gösterir.
       setRender(null)
       setError(null)
       setRendering(false)
       return
     }
     setRendering(true)
-    renderMermaid(debouncedCode, theme)
+    const controller = new AbortController()
+    renderMermaid(debouncedCode, theme, controller.signal)
       .then((out) => {
         if (cancelled) return
         setRender({ svg: out, code: debouncedCode, theme })
         setError(null)
       })
       .catch((err) => {
-        console.error('Mermaid diagram rendering failed:', err)
         if (cancelled) return
+        console.error('Mermaid diagram rendering failed:', err)
         // Son geçerli diyagram kalır: geçici söz dizimi hataları görünümü sıfırlamasın.
         setError(parseError(err))
       })
@@ -137,6 +137,7 @@ export function DiagramPreview() {
       })
     return () => {
       cancelled = true
+      controller.abort()
     }
   }, [debouncedCode, theme])
 
@@ -365,14 +366,16 @@ export function DiagramPreview() {
       setImporting(true)
       try {
         const { project: p, note } = await importFromFile(file)
+        // Bildirim `loadProject`'e verilir: sonradan setToast yedekleme hatası uyarısını ezerdi.
         loadProject({
           code: p.code ?? '',
           title: p.title,
           description: p.description,
           theme: p.theme,
           pngScale: p.pngScale,
+          backupCurrent: true,
+          notice: note,
         })
-        if (note) setToast(note)
       } catch (err) {
         setToast(
           err instanceof Error

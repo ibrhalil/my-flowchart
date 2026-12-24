@@ -148,7 +148,6 @@ body {
   background: transparent;
 }
 
-/* Önizleme tuvali: hafif nokta ızgarası (dışa aktarılan SVG'yi etkilemez) */
 .preview-canvas {
   background-image: radial-gradient(
     color-mix(in srgb, var(--color-text-subtle) 42%, transparent) 1px,

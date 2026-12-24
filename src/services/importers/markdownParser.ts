@@ -38,29 +38,26 @@ function parseFrontmatter(input: string): { title?: string; description?: string
 function collectMermaidBlocks(input: string): string[] {
   const blocks: string[] = []
   const lines = input.split(/\r?\n/)
-  let fenceChar = ''
-  let fenceLen = 0
+  let fence: { char: string; len: number; mermaid: boolean } | null = null
   let buf: string[] = []
 
   for (const line of lines) {
     const m = line.match(FENCE_RE)
-    if (m && fenceChar === '') {
-      // Açılış çiti: bilgi dizesi "mermaid" olmalı
-      if (m[3].trim().toLowerCase() === 'mermaid') {
-        fenceChar = m[2][0]
-        fenceLen = m[2].length
+    if (fence) {
+      // Kapanış çiti: aynı karakter, en az aynı uzunluk ve boş bilgi dizesi
+      if (m && m[2][0] === fence.char && m[2].length >= fence.len && !m[3].trim()) {
+        if (fence.mermaid) blocks.push(buf.join('\n').trim())
+        fence = null
         buf = []
+      } else if (fence.mermaid) {
+        buf.push(line)
       }
-    } else if (m && fenceChar !== '' && m[2][0] === fenceChar && m[2].length >= fenceLen) {
-      // Kapanış çiti: bilgi dizesi boş olmalı
-      if (!m[3].trim()) {
-        blocks.push(buf.join('\n').trim())
-        fenceChar = ''
-        buf = []
-      }
-    } else if (fenceChar !== '') {
-      buf.push(line)
+      continue
     }
+    if (!m) continue
+    // Mermaid dışı bloklar da izlenir; aksi halde örnek olarak gösterilen ` ```mermaid ` satırı diyagram sanılır.
+    fence = { char: m[2][0], len: m[2].length, mermaid: m[3].trim().toLowerCase() === 'mermaid' }
+    buf = []
   }
   return blocks
 }

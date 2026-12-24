@@ -63,7 +63,6 @@ const mermaidStream = StreamLanguage.define<{
 
     if (stream.eatSpace()) return null
 
-    // Yorum: %%
     if (stream.match(/^%%[^\n]*/)) {
       return 'comment'
     }
@@ -71,12 +70,10 @@ const mermaidStream = StreamLanguage.define<{
       return 'comment'
     }
 
-    // Frontmatter içindeki YAML (diagramConfigs vs) — kısa yok sayım
     if (stream.match(/^---$/)) {
       return 'meta'
     }
 
-    // Diagram tanım satırı (flowchart TD gibi)
     if (stream.sol()) {
       const m = stream.match(/^([A-Za-z][\w-]*)(\s+([A-Za-z0-9]+))?/) as
         | RegExpMatchArray
@@ -89,7 +86,6 @@ const mermaidStream = StreamLanguage.define<{
       }
     }
 
-    // classDef adı + stiller: "myClass fill:#fff,stroke:#000"
     if (stream.match(/^classDef\b/)) {
       stream.eatSpace()
       return 'keyword'
@@ -113,7 +109,6 @@ const mermaidStream = StreamLanguage.define<{
       return 'atom'
     }
 
-    // Etiketler: [..], (..), [[..]], ((..)), {..}, >..], "/../"
     if (ch === '[') {
       if (!stream.match(/^\[[^\]]*\]/)) stream.next()
       return 'string'

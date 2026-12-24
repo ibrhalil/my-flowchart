@@ -31,6 +31,10 @@ export function useNormalizeAction(): {
         setToast(t('editor.normalizeFailed'))
         return
       }
+      if (useDiagramStore.getState().code !== code) {
+        setToast(t('editor.normalizeStale'))
+        return
+      }
       setCode(report.code)
       const parts: string[] = []
       if (report.renamed) parts.push(`${report.renamed} ${t('editor.normalizeIdUnit')}`)

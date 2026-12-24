@@ -11,7 +11,8 @@ const DIRECTIVE_RE =
 
 const VALID_ASCII_ID_RE = /^[A-Za-z_][A-Za-z0-9_-]*$/
 
-const SHAPE_START_RE = /[[({<"]/
+// `>`: asimetrik şekil (`id>etiket]`).
+const SHAPE_START_RE = /[[({<"]|>/
 
 const HAS_WORD_CHAR_RE = /[A-Za-z0-9_\p{L}\p{N}]/u
 
@@ -20,27 +21,31 @@ interface LabeledEdgeRule {
   render: (m: RegExpMatchArray) => string
 }
 
+// Etiketin ok'a bitişik yazılması da geçerlidir (`A--etiket-->B`); boşluk zorunlu değildir.
 const LABELED_EDGE_RULES: LabeledEdgeRule[] = [
   {
     // A -- etiket --> B  /  A -- "etiket" --> B  (--- ve ---> varyantlarıyla)
-    re: /^\s*--\s+(?:"([^"\n]*)"|([^"\n|[\]{}()<>-]+?))\s+(--->|-->|---)\s*/,
+    re: /^\s*--\s*(?:"([^"\n]*)"|([^"\n|[\]{}()<>-]+?))\s*(--->|-->|---)\s*/,
     render: (m) => ` ${m[3]}|"${m[1] ?? m[2] ?? ''}"| `,
   },
   {
     // A -. etiket .-> B  /  A -. etiket .- B
-    re: /^\s*-\.\s+(?:"([^"\n]*)"|([^"\n|[\]{}()<>.|,;=&-]+?))\s+\.(->)?\s*/,
+    re: /^\s*-\.\s*(?:"([^"\n]*)"|([^"\n|[\]{}()<>.|,;=&-]+?))\s*\.(->)?\s*/,
     render: (m) => ` -.${m[3] ? '->' : ''}|"${m[1] ?? m[2] ?? ''}"| `,
   },
   {
     // A == etiket ==> B  /  A == etiket === B
-    re: /^\s*==\s+(?:"([^"\n]*)"|([^"\n|[\]{}()<>\-=]+?))\s+(===>|==>|===)\s*/,
+    re: /^\s*==\s*(?:"([^"\n]*)"|([^"\n|[\]{}()<>\-=]+?))\s*(===>|==>|===)\s*/,
     render: (m) => ` ${m[3]}|"${m[1] ?? m[2] ?? ''}"| `,
   },
 ]
 
-/** Tırnak dışındaki düz ok belirteçleri (opsiyonel `|etiket|` son ekiyle). */
+/**
+ * Tırnak dışındaki düz ok belirteçleri (opsiyonel `|etiket|` son ekiyle); tam biçimler Mermaid
+ * lexer'ıyla aynıdır. Son grup, tamamlanmamış okları (`--`, `==`, `-.`) kimlik sanılmasın diye atlar.
+ */
 const ARROW_AT =
-  /^(\s*)(--->|===>|-.->|<-->|--o|--x|o--|x--|-->|---|===|~~~|-.-|==>|-\.|--|==)(\s*)(\|[^|\n]*\|)?(\s*)/
+  /^(\s*)(~~~|[xo<]?(?:-{2,}[-xo>]|={2,}[=xo>]|-?\.+-[xo>]?|-\.|--|==))(\s*)(\|[^|\n]*\|)?(\s*)/
 
 export interface NormalizeReport {
   code: string
@@ -132,15 +137,21 @@ function normalizeNodeSegment(seg: string, ctx: NormalizeContext): string {
   const core = seg.slice(lead.length, seg.length - trail.length)
   if (!core) return seg
 
-  const shapeIdx = core.search(SHAPE_START_RE)
-  let idPart: string
-  let shapePart: string
-  if (shapeIdx === -1) {
-    idPart = core
-    shapePart = ''
-  } else {
-    idPart = core.slice(0, shapeIdx)
-    shapePart = core.slice(shapeIdx)
+  // Kenar kimliği (`A e1@--> B`): `@` öncesindeki ilk sözcük düğümdür, kalanı kenarın kimliğidir.
+  const edgeId = core.match(/^([^\s@]+)(\s+[^\s@]*)?@$/)
+  let idPart = edgeId ? edgeId[1] : core
+  const edgeSuffix = edgeId ? `${edgeId[2] ?? ''}@` : ''
+
+  const shapeIdx = idPart.search(SHAPE_START_RE)
+  let shapePart = ''
+  if (shapeIdx !== -1) {
+    shapePart = idPart.slice(shapeIdx)
+    idPart = idPart.slice(0, shapeIdx)
+    // Yeni şekil sözdizimi (`A@{ shape: doc }`): `@` kimliğin değil şeklin parçasıdır.
+    if (shapePart.startsWith('{') && idPart.endsWith('@')) {
+      shapePart = `@${shapePart}`
+      idPart = idPart.slice(0, -1)
+    }
   }
 
   // className ayrıştırması: ID:::cls
@@ -165,7 +176,7 @@ function normalizeNodeSegment(seg: string, ctx: NormalizeContext): string {
   if (shapePart) {
     return `${lead}${newId}${classSuffix}${shapePart}${trail}`
   }
-  return `${lead}${newId}[${realId}]${classSuffix}${trail}`
+  return `${lead}${newId}[${realId}]${classSuffix}${edgeSuffix}${trail}`
 }
 
 function normalizeTextSegment(seg: string, ctx: NormalizeContext): string {
@@ -253,6 +264,16 @@ function applyRenamesToDirective(line: string, map: Map<string, string>): string
       .map((id) => map.get(id) ?? id)
       .join(',')
     return `${cl[1]}class ${ids} ${cl[3]}`
+  }
+  // Alt diyagram tanımı da izlemeli; aksi halde ona bağlanan kenar (`Ürün --> C`) yeni düğüm açar.
+  const sg = line.match(/^(\s*)subgraph\s+([^\s[\]]+)(\s*\[[^\]]*\])?\s*$/i)
+  if (sg) {
+    const repl = map.get(sg[2])
+    if (repl) {
+      return sg[3]
+        ? `${sg[1]}subgraph ${repl}${sg[3]}`
+        : `${sg[1]}subgraph ${repl}[${sg[2]}]`
+    }
   }
   return line
 }

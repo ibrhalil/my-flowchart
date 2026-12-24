@@ -209,6 +209,7 @@ export const tr = {
     normalizeUnchanged: 'ASCII-güvenli: zaten uygun durumda.',
     normalizeDone: 'Düzeltildi{detail}.',
     normalizeFailed: 'Düzeltme sonucu doğrulanamadı; kaynak değiştirilmedi.',
+    normalizeStale: 'Doğrulama sırasında kaynak değişti; düzeltme uygulanmadı. Tekrar dene.',
     normalizeIdUnit: 'kimlik',
     normalizeLabelUnit: 'etiket',
     newTooltip: 'Yeni diyagram',
