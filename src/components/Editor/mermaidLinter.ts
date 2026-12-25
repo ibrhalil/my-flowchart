@@ -2,14 +2,15 @@ import { linter, type Diagnostic } from '@codemirror/lint'
 import type { Extension } from '@codemirror/state'
 
 import { rt } from '../../lib/i18nRuntime'
-import { isFlowchartLike } from '../../services/transform/normalizeMermaid'
+import {
+  ACC_DESCR_BLOCK_OPEN_RE,
+  DIRECTIVE_RE,
+  isFlowchartLike,
+} from '../../services/transform/normalizeMermaid'
 
 /** flowchart/graph'ta ASCII dışı kimlikleri ve tırnaksız, boşluklu ok etiketlerini işaretler; diğer türler farklı söz dizimi kullanır, atlanır. */
 
 const NON_ASCII = /\P{ASCII}/u
-
-const DIRECTIVE_RE =
-  /^(%%|subgraph\b|end\b|classDef\b|class\b|linkStyle\b|style\b|click\b|direction\b|graph\b|flowchart\b)/i
 
 const ARROW_TOKEN_RE = /^[-=.>+]+$/
 
@@ -73,9 +74,16 @@ export const mermaidLinter: Extension = linter((view) => {
 
   const diagnostics: Diagnostic[] = []
   const lineCount = doc.lines
+  let inAccDescrBlock = false
 
   for (let i = 1; i <= lineCount; i++) {
     const line = doc.line(i)
+    // Çok satırlı `accDescr { … }` gövdesi düz metin; kapanış `}` satırına kadar denetlenmez.
+    if (inAccDescrBlock) {
+      if (line.text.includes('}')) inAccDescrBlock = false
+      continue
+    }
+    if (ACC_DESCR_BLOCK_OPEN_RE.test(line.text)) inAccDescrBlock = !line.text.includes('}')
     diagnostics.push(...analyzeLine(line.text, line.from))
   }
 

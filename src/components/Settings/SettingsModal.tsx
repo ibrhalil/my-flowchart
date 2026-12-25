@@ -7,6 +7,7 @@ import { APP_INFO } from '../../lib/appInfo'
 import { useTranslation } from '../../lib/i18n'
 import { Modal } from '../Layout/Modal'
 import { Button } from '../ui/Button'
+import { Row, Section, Segmented, SegmentedGroup, Toggle } from './controls'
 
 interface SettingsModalProps {
   open: boolean
@@ -18,6 +19,10 @@ const PNG_SCALES = [1, 2, 3, 4]
 const FONT_SIZES = [12, 13, 14, 16]
 const IDLE_OPTIONS = [5000, 10000, 30000]
 
+/**
+ * Uygulama ayarları. Diyagramın görünümünü değiştiren ayarlar burada değil: önizlemenin yanında
+ * açılan paneldedir (`DiagramSettingsPanel`), böylece her değişiklik görülerek yapılır.
+ */
 export function SettingsModal({ open, onClose, onOpenAbout }: SettingsModalProps) {
   const theme = useSettingsStore((s) => s.theme)
   const setTheme = useSettingsStore((s) => s.setTheme)
@@ -30,6 +35,7 @@ export function SettingsModal({ open, onClose, onOpenAbout }: SettingsModalProps
   const autoSaveIdleMs = useSettingsStore((s) => s.autoSaveIdleMs)
   const setAutoSaveIdleMs = useSettingsStore((s) => s.setAutoSaveIdleMs)
   const resetSettings = useSettingsStore((s) => s.resetSettings)
+  const setDiagramPanelOpen = useSettingsStore((s) => s.setDiagramPanelOpen)
   const setToast = useDiagramStore((s) => s.setToast)
   const { locale, setLocale, dict, t } = useTranslation()
   const [confirmingErase, setConfirmingErase] = useState(false)
@@ -53,6 +59,11 @@ export function SettingsModal({ open, onClose, onOpenAbout }: SettingsModalProps
     setToast(t('settings.toastReset'))
   }
 
+  const openDiagramPanel = () => {
+    close()
+    setDiagramPanelOpen(true)
+  }
+
   return (
     <Modal open={open} onClose={close} title={t('settings.title')} widthClass="max-w-xl">
       <div className="space-y-6 p-5">
@@ -68,6 +79,9 @@ export function SettingsModal({ open, onClose, onOpenAbout }: SettingsModalProps
                 {t('settings.dark')}
               </Segmented>
             </SegmentedGroup>
+          </Row>
+          <Row label={t('diagramPanel.pointerLabel')} description={t('diagramPanel.pointerDesc')}>
+            <Button onClick={openDiagramPanel}>{t('diagramPanel.openFromSettings')}</Button>
           </Row>
           <Row label={t('settings.language')} description={t('settings.languageDesc')}>
             <SegmentedGroup>
@@ -179,112 +193,5 @@ export function SettingsModal({ open, onClose, onOpenAbout }: SettingsModalProps
         </Button>
       </div>
     </Modal>
-  )
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section>
-      <h3 className="section-label mb-2">{title}</h3>
-      <div className="divide-y divide-border rounded-lg border border-border">{children}</div>
-    </section>
-  )
-}
-
-function Row({
-  label,
-  description,
-  muted,
-  children,
-}: {
-  label: string
-  description?: string
-  muted?: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <div
-      className={`flex flex-col gap-2 px-4 py-3 transition-opacity sm:flex-row sm:items-center sm:justify-between sm:gap-6 ${
-        muted ? 'opacity-60' : ''
-      }`}
-    >
-      <div className="min-w-0">
-        <div className="text-sm font-medium text-text">{label}</div>
-        {description ? <div className="mt-0.5 text-xs text-text-subtle">{description}</div> : null}
-      </div>
-      <div className="shrink-0">{children}</div>
-    </div>
-  )
-}
-
-function SegmentedGroup({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="inline-flex flex-wrap rounded-lg border border-border bg-bg-subtle p-0.5">
-      {children}
-    </div>
-  )
-}
-
-function Segmented({
-  active,
-  onClick,
-  children,
-  disabled,
-}: {
-  active: boolean
-  onClick: () => void
-  children: React.ReactNode
-  disabled?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      disabled={disabled}
-      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
-        active
-          ? 'bg-primary text-on-primary shadow-sm'
-          : 'text-text-muted hover:text-primary'
-      }`}
-    >
-      {children}
-    </button>
-  )
-}
-
-function Toggle({
-  checked,
-  onChange,
-  label,
-  ariaLabel,
-}: {
-  checked: boolean
-  onChange: (v: boolean) => void
-  label: string
-  ariaLabel: string
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={ariaLabel}
-      onClick={() => onChange(!checked)}
-      className="inline-flex items-center gap-2"
-    >
-      <span
-        className={`relative h-6 w-11 rounded-full transition ${
-          checked ? 'bg-primary' : 'bg-border-strong'
-        }`}
-      >
-        <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${
-            checked ? 'left-[1.375rem]' : 'left-0.5'
-          }`}
-        />
-      </span>
-      <span className="text-xs font-medium text-text-muted">{label}</span>
-    </button>
   )
 }

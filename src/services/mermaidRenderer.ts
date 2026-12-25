@@ -1,119 +1,165 @@
-import type { Mermaid } from 'mermaid'
-
-import type { AppTheme } from '../types/project'
+import type { AppTheme, AsciiCharset, DiagramLayout, DiagramTheme, LineHops } from '../types/project'
 import { rt } from '../lib/i18nRuntime'
-import { diagramBody } from './transform/diagramBody'
+import { createEngine, type MermaidEngine } from './mermaid/engine'
+import type {
+  IconPackSource,
+  MermaidThemeName,
+  MermaidWorkerCall,
+  RenderConfig,
+  RenderFormat,
+  RenderOutput,
+  SyntaxTree,
+} from './mermaid/types'
+import { MermaidWorkerClient, WorkerFailedError } from './mermaid/workerClient'
 
-let initialized: string | null = null
-let renderCounter = 0
-let renderQueue: Promise<void> = Promise.resolve()
+export type {
+  IconPackSource,
+  RenderConfig,
+  RenderFormat,
+  RenderOutput,
+  RenderWarning,
+  SyntaxTree,
+  SyntaxTreeNode,
+} from './mermaid/types'
 
-let mermaidPromise: Promise<Mermaid> | null = null
-function loadMermaid(): Promise<Mermaid> {
-  mermaidPromise ??= Promise.all([import('mermaid'), import('@mermaid-js/layout-elk')]).then(
-    ([{ default: mermaid }, { default: elkLayouts }]) => {
-      mermaid.registerLayoutLoaders(elkLayouts)
-      return mermaid
-    },
-  )
-  mermaidPromise.catch(() => {
-    mermaidPromise = null
-  })
-  return mermaidPromise
+/** Çizimi etkileyen kullanıcı ayarları; `toRenderConfig` bunu worker'a giden düz nesneye çevirir. */
+export interface RenderSettings {
+  theme: AppTheme
+  diagramTheme: DiagramTheme
+  layout: DiagramLayout
+  lineHops: LineHops
+  handDrawn: boolean
+  markdownLabels: boolean
+  math: boolean
+  /** Ham ayar metni: boşlukla ayrılmış `ad` ya da `ad=https://…` paketleri */
+  iconPacks: string
+  fontFamily: string
+  asciiCharset: AsciiCharset
+  /** Metin görünümünün en fazla genişliği (karakter); 0 = sınırsız */
+  asciiMaxWidth: number
 }
 
-const APP_THEME_TO_MERMAID: Record<AppTheme, 'default' | 'dark'> = {
+const APP_THEME_TO_MERMAID: Record<AppTheme, MermaidThemeName> = {
   light: 'default',
   dark: 'dark',
 }
 
-function baseConfig(theme: AppTheme, htmlLabels: boolean) {
-  return {
-    startOnLoad: false,
-    securityLevel: 'strict' as const,
-    theme: APP_THEME_TO_MERMAID[theme],
-    look: 'classic' as const,
-    suppressErrorRendering: true,
-    // <foreignObject> PNG canvas'ını kirletir (taint); htmlLabels:false etiketleri <text> yapar.
-    // ELK yalnızca kök seviyedeki `htmlLabels`'a bakar, `flowchart.htmlLabels` yetmez.
-    htmlLabels,
-    flowchart: {
-      useMaxWidth: false,
-      htmlLabels,
-      defaultRenderer: 'elk' as const,
-      curve: 'basis' as const,
-    },
-    sequence: { useMaxWidth: false },
-    gantt: { useMaxWidth: false },
-    pie: { useMaxWidth: false },
+const ICONIFY_API = 'https://api.iconify.design/'
+/** Etiket ikonları (`fa:fa-car`) Font Awesome önekleriyle yazılır; Iconify'da bunlar FA6 paketlerinde. */
+const LABEL_PREFIX_PACKS: Record<string, string> = {
+  fa: 'fa6-solid',
+  fas: 'fa6-solid',
+  fab: 'fa6-brands',
+  far: 'fa6-regular',
+}
+const ICON_PACK_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i
+const MAX_ICON_PACKS = 16
+
+/**
+ * `fa mdi logos` → Iconify API'sinden, diyagram başına yalnız kullanılan ikonlar;
+ * `mdi=https://…/mdi.json` → verilen adresten paketin tamamı.
+ */
+export function parseIconPacks(input: string): IconPackSource[] {
+  const packs: IconPackSource[] = []
+  for (const token of input.split(/[\s,]+/)) {
+    if (!token || packs.length >= MAX_ICON_PACKS) continue
+    const eq = token.indexOf('=')
+    const name = eq === -1 ? token : token.slice(0, eq)
+    if (!ICON_PACK_NAME_RE.test(name) || packs.some((pack) => pack.name === name)) continue
+
+    if (eq === -1) {
+      packs.push({ name, url: `${ICONIFY_API}${LABEL_PREFIX_PACKS[name] ?? name}.json`, whole: false })
+      continue
+    }
+    let custom: URL
+    try {
+      custom = new URL(token.slice(eq + 1))
+    } catch {
+      continue
+    }
+    if (custom.protocol !== 'https:' && custom.protocol !== 'http:') continue
+    packs.push({ name, url: custom.toString(), whole: true })
   }
+  return packs
 }
 
-function genId(): string {
-  renderCounter += 1
-  return `mmd-${Date.now().toString(36)}-${renderCounter}`
+export function toRenderConfig(s: RenderSettings): RenderConfig {
+  const theme: MermaidThemeName =
+    s.diagramTheme === 'auto' ? APP_THEME_TO_MERMAID[s.theme] : s.diagramTheme
+  return {
+    theme,
+    layout: s.layout,
+    lineHops: s.lineHops === 'off' ? false : s.lineHops,
+    handDrawn: s.handDrawn,
+    markdownAlwaysOn: s.markdownLabels,
+    fontFamily: s.fontFamily.trim().slice(0, 200),
+    ascii: {
+      charset: s.asciiCharset,
+      ...(s.asciiMaxWidth > 0 ? { maxWidth: Math.round(s.asciiMaxWidth) } : {}),
+    },
+    math: s.math,
+    iconPacks: parseIconPacks(s.iconPacks),
+  }
 }
 
 /**
- * Mindmap'te <text> etiketleri düğüm içinde ortalanmaz; yalnızca o tür HTML etiket kullanır
- * (PNG'de stripForeignObjects devrede). Diğerlerinde <text> sarma ve sınıf renklerini korur.
+ * Bu kadar süre çizim yapılmayınca worker kapatılır. Yüklenmiş modüller (Mermaid, ELK,
+ * MathJax…) bellekten silinemez; worker'ı kapatmak onları bırakmanın tek yoludur. Sonraki
+ * çizim worker'ı yeniden başlatır; parçalar tarayıcı önbelleğinden gelir.
  */
-const usesHtmlLabels = (code: string): boolean => /^\s*mindmap\b/i.test(diagramBody(code))
+const WORKER_IDLE_MS = 120_000
 
-function configureMermaid(mermaid: Mermaid, theme: AppTheme, htmlLabels: boolean) {
-  const key = `${theme}:${htmlLabels}`
-  if (initialized === key) return
-  mermaid.initialize(baseConfig(theme, htmlLabels))
-  initialized = key
+let worker: MermaidWorkerClient | null = null
+let workerDisabled = false
+let fallbackEngine: MermaidEngine | null = null
+let idleTimer: ReturnType<typeof setTimeout> | null = null
+
+/** Worker bu ortamda çalışmıyorsa null: açılamadıysa ya da bir kez çöktüyse bir daha denenmez. */
+function getWorker(): MermaidWorkerClient | null {
+  if (workerDisabled) return null
+  if (!worker || worker.stopped) worker = new MermaidWorkerClient()
+  if (worker.broken) {
+    workerDisabled = true
+    worker = null
+  }
+  return worker
 }
 
-async function renderOne(code: string, theme: AppTheme): Promise<string> {
-  const mermaid = await loadMermaid()
-  const trimmed = code.trim()
-  configureMermaid(mermaid, theme, usesHtmlLabels(trimmed))
+function armIdleRelease(): void {
+  if (idleTimer) clearTimeout(idleTimer)
+  idleTimer = worker && !worker.broken ? setTimeout(releaseWorker, WORKER_IDLE_MS) : null
+}
 
-  if (!trimmed) {
-    throw new Error(rt('preview.emptySource'))
-  }
+/** Render worker'ını şimdi kapatır; bekleyen iş olmamalıdır. */
+export function releaseWorker(): void {
+  if (idleTimer) clearTimeout(idleTimer)
+  idleTimer = null
+  worker?.dispose()
+  worker = null
+}
 
-  const { svg } = await mermaid.render(genId(), trimmed)
-
-  // XML ayrıştırıcısı mermaid'in HTML entity'lerini reddeder; HTML ayrıştırıcısı SVG namespace'ini korur.
-  const doc = new DOMParser().parseFromString(svg, 'text/html')
-  const svgEl = doc.querySelector('svg')
-  if (!svgEl) {
-    throw new Error(rt('preview.svgParseError'))
-  }
-  svgEl.setAttribute('aria-label', rt('preview.mermaidAriaLabel'))
-
-  // Kenar etiketi arka planı yarı saydam (fill alfası + #id-seçicili CSS) olduğundan ELK
-  // etiketlerinin altından çizgi görünür. Inline stil cascade'i kazanır ve export'a da taşınır.
-  // Mermaid'in iç CSS/sınıf adlarına bağlı: tamamen savunmacı, hata halinde stok görünüme düşer.
-  try {
-    const mermaidStyle = svgEl.querySelector('style')?.textContent ?? ''
-    const rawFill = (
-      mermaidStyle.match(/\.edgeLabel\s+rect\s*\{[^}]*fill:\s*([^;}]+)/)?.[1] ??
-      mermaidStyle.match(/\.edgeLabel\s*\{[^}]*background-color:\s*([^;}]+)/)?.[1] ??
-      ''
-    ).trim()
-    // Tanınmayan metin inline stile enjekte edilmez.
-    const isColor = /^(#[0-9a-f]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\)|var\([-\w,# ]*\)|[a-z]+)$/i.test(
-      rawFill,
-    )
-    const solidFill = (isColor ? rawFill : '')
-      // Alfa kanalını düşür: rgba->rgb, hsla->hsl, #rrggbbaa->#rrggbb
-      .replace(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)[^)]*\)/i, 'rgb($1, $2, $3)')
-      .replace(/hsla?\(\s*([^,)]+)[,\s]+([^,)]+)[,\s]+([^,)]+)[^)]*\)/i, 'hsl($1, $2, $3)')
-      .replace(/^#([0-9a-f]{6})[0-9a-f]{2}$/i, '#$1')
-    const fallbackFill = theme === 'dark' ? '#585858' : '#e8e8e8'
-    const fill = solidFill || fallbackFill
-    for (const rect of svgEl.querySelectorAll('g.edgeLabel rect')) {
-      rect.setAttribute('style', `opacity:1;fill:${fill};stroke:none;`)
-    }
-  } catch {
-  }
-
-  return new XMLSerializer().serializeToString(svgEl)
+/**
+ * Çizimi önce worker'a verir. Worker bu ortamda çalışmıyorsa (açılamadı ya da çöktü) iş ana iş
+ * parçacığında çalışır; zaman aşımında worker yeniden başlatılır ve iş hata olarak döner.
+ */
+function dispatch(job: MermaidWorkerCall): Promise<unknown> {
+  const client = getWorker()
+  const engine = (fallbackEngine ??= createEngine())
+  const runHere = (): Promise<unknown> =>
+    job.type === 'parse'
+      ? engine.parse(job.code)
+      : job.type === 'tree'
+        ? engine.syntaxTree(job.request)
+        : engine.render(job.request)
+  if (!client) return runHere()
+  if (idleTimer) clearTimeout(idleTimer)
+  return client
+    .call(job)
+    .catch((err: unknown) => {
+      if (err instanceof WorkerFailedError && err.reason !== 'timeout') return runHere()
+      throw err
+    })
+    .finally(armIdleRelease)
 }
 
 class RenderCancelledError extends Error {
@@ -123,32 +169,80 @@ class RenderCancelledError extends Error {
   }
 }
 
-/**
- * Diyagramı çizer. `signal` iptal edilen iş sırası gelmeden atlanır (reddedilir); aksi halde
- * her tuş vuruşunun çizimi sıraya dizilir ve son çizimi geciktirir.
- */
-export function renderMermaid(
-  code: string,
-  theme: AppTheme,
-  signal?: AbortSignal,
-): Promise<string> {
-  // Mermaid paylaşılan DOM ve yapılandırma kullanır; eşzamanlı çizimler
-  // birbirlerinin geçici SVG'sini silip firstChild hatasına yol açabilir.
-  const result = renderQueue.then(() => {
-    if (signal?.aborted) throw new RenderCancelledError()
-    return renderOne(code, theme)
-  })
-  renderQueue = result.then(() => undefined, () => undefined)
+let renderQueue: Promise<unknown> = Promise.resolve()
+
+/** İşleri geliş sırasında tek tek çalıştırır; başarısız iş kuyruğu durdurmaz. */
+function enqueue<T>(job: () => Promise<T>): Promise<T> {
+  const result: Promise<T> = renderQueue.then(job, job)
+  renderQueue = result.catch(() => undefined)
   return result
+}
+
+function workerFailure(err: unknown): unknown {
+  return err instanceof WorkerFailedError && err.reason === 'timeout'
+    ? new Error(rt('preview.renderTimeout'))
+    : err
+}
+
+/** SVG dizesini belge olarak ayrıştırıp kök `<svg>` öğesini erişilebilir adıyla döndürür. */
+function prepareSvg(svg: string): string {
+  const doc = new DOMParser().parseFromString(svg, 'text/html')
+  const svgEl = doc.querySelector('svg')
+  if (!svgEl) {
+    throw new Error(rt('preview.svgParseError'))
+  }
+  svgEl.setAttribute('aria-label', rt('preview.mermaidAriaLabel'))
+  return new XMLSerializer().serializeToString(svgEl)
+}
+
+/**
+ * Diyagramı çizer. `signal` iptal edilmiş işler sıraya gelmeden atlanır; aksi halde her tuş
+ * vuruşunun çizimi son çizimi geciktirir. Çizim Web Worker'ında çalışır; worker yoksa ana iş
+ * parçacığında.
+ */
+export function renderDiagram(
+  code: string,
+  config: RenderConfig,
+  format: RenderFormat,
+  signal?: AbortSignal,
+): Promise<RenderOutput> {
+  const trimmed = code.trim()
+  return enqueue(async () => {
+    if (signal?.aborted) throw new RenderCancelledError()
+    if (!trimmed) throw new Error(rt('preview.emptySource'))
+    let out: RenderOutput
+    try {
+      out = (await dispatch({ type: 'render', request: { code: trimmed, format, config } })) as RenderOutput
+    } catch (err) {
+      throw workerFailure(err)
+    }
+    return out.format === 'svg' ? { ...out, svg: prepareSvg(out.svg) } : out
+  })
+}
+
+/** Kaynağın sözdizimi ağacı; konumlar kırpılmış kaynağa göredir. */
+export function getSyntaxTree(
+  code: string,
+  config: RenderConfig,
+  signal?: AbortSignal,
+): Promise<SyntaxTree> {
+  const trimmed = code.trim()
+  return enqueue(async () => {
+    if (signal?.aborted) throw new RenderCancelledError()
+    if (!trimmed) throw new Error(rt('preview.emptySource'))
+    try {
+      return (await dispatch({ type: 'tree', request: { code: trimmed, format: 'svg', config } })) as SyntaxTree
+    } catch (err) {
+      throw workerFailure(err)
+    }
+  })
 }
 
 export async function canParse(code: string): Promise<boolean> {
   const trimmed = code.trim()
   if (!trimmed) return true
   try {
-    const mermaid = await loadMermaid()
-    await mermaid.parse(trimmed)
-    return true
+    return (await dispatch({ type: 'parse', code: trimmed })) === true
   } catch {
     return false
   }

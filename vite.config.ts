@@ -21,7 +21,12 @@ function repositoryUrl(repository: PackageJson['repository']): string | null {
 
 const SHOWN_DEPENDENCIES: [label: string, pkg: string][] = [
   ['Mermaid', 'mermaid'],
+  ['Mermaid hand-drawn', '@mermaid-js/plugin-hand-drawn'],
+  ['Mermaid math', '@mermaid-js/plugin-math'],
+  ['Mermaid icons', '@mermaid-js/plugin-icons'],
   ['ELK layout', '@mermaid-js/layout-elk'],
+  ['Tidy tree layout', '@mermaid-js/layout-tidy-tree'],
+  ['Grid layout', '@mermaid-js/layout-grid'],
   ['React', 'react'],
   ['CodeMirror', '@codemirror/view'],
   ['Zustand', 'zustand'],
@@ -61,5 +66,8 @@ const appInfo = {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Çizim worker'ı ES modülü olarak derlenir: `iife` her diyagram parçasını tek 6 MB'lık dosyada toplar,
+  // `es` ise her türü ilk kullanımda yüklenen ayrı parçalarda tutar.
+  worker: { format: 'es' },
   define: { __APP_INFO__: JSON.stringify(appInfo) },
 })
