@@ -41,7 +41,7 @@ My Flowchart is a clean, fast interface for creating flowcharts, sequence diagra
 - **Three preview formats** — the diagram; a **text view** (Mermaid 13 draws any diagram type as Unicode or pure-ASCII art in a terminal-style card: copy it or export it as `.txt`); and the **syntax tree**, which shows how Mermaid reads your source — node by node, with source positions. Click a tree node to select it in the editor. The card always measures the real size of what it shows, so a text that grows after an edit is refitted, and when you zoom in every edge stays reachable with the scrollbars
 - **Render warnings** — when Mermaid ignores or changes something (a removed config key, an unknown icon, HTML it cannot draw…), the status bar lists each warning with Mermaid's explanation
 - CodeMirror 6 based editor (folding, search, line numbers)
-- **Syntax linter** — catches non-ASCII node IDs and unquoted labels, and fixes them with one click
+- **Syntax linter** — catches non-ASCII node IDs and unquoted labels, and fixes them with one click; the same button also closes unclosed node labels (`B[Label`) when the result still parses
 - **Zoom / pan / full screen** and fit to screen (`Ctrl/⌘ + wheel` to zoom)
 
 **Diagram look**

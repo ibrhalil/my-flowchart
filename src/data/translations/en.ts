@@ -134,7 +134,7 @@ export const en = {
       },
     ],
     autoHelp: 'Automatic help',
-    autoHelpDesc: 'The <strong>Fix</strong> button in the source panel automatically converts non-ASCII node IDs in flowchart/graph blocks to <code>id[Label]</code> format and wraps unquoted arrow labels containing spaces in quotes.',
+    autoHelpDesc: 'The <strong>Fix</strong> button in the source panel automatically converts non-ASCII node IDs in flowchart/graph blocks to <code>id[Label]</code> format, wraps unquoted arrow labels containing spaces in quotes, and closes unclosed node labels (<code>B[Label</code>).',
     autoHelpBtn: '✦ Fix',
   },
   preview: {
@@ -299,7 +299,7 @@ export const en = {
   editor: {
     titlePlaceholder: 'Diagram title',
     descPlaceholder: 'Short description (optional)',
-    normalizeTooltip: 'Automatically fix Unicode / whitespace issues',
+    normalizeTooltip: 'Automatically fix Unicode / whitespace issues and unclosed labels',
     normalizeNoBlock: 'Fix only works on flowchart/graph blocks.',
     normalizeUnchanged: 'ASCII-safe: already valid.',
     normalizeDone: 'Fixed{detail}.',

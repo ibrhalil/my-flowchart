@@ -134,7 +134,7 @@ export const tr = {
       },
     ],
     autoHelp: 'Otomatik yardım',
-    autoHelpDesc: 'Kaynak panelindeki <strong>Düzelt</strong> düğmesi, flowchart/graph bloklarındaki düz ASCII dışı kimlikleri otomatik olarak <code>id[Etiket]</code> biçimine çevirir ve tırnaksız boşluklu ok-etiketlerini çift tırnaklar.',
+    autoHelpDesc: 'Kaynak panelindeki <strong>Düzelt</strong> düğmesi, flowchart/graph bloklarındaki düz ASCII dışı kimlikleri otomatik olarak <code>id[Etiket]</code> biçimine çevirir, tırnaksız boşluklu ok-etiketlerini çift tırnaklar ve kapanmamış düğüm etiketlerini (<code>B[Etiket</code>) kapatır.',
     autoHelpBtn: '✦ Düzelt',
   },
   preview: {
@@ -299,7 +299,7 @@ export const tr = {
   editor: {
     titlePlaceholder: 'Diyagram başlığı',
     descPlaceholder: 'Kısa açıklama (opsiyonel)',
-    normalizeTooltip: 'Unicode/boşluk kaynaklı hataları otomatik düzelt',
+    normalizeTooltip: 'Unicode/boşluk hatalarını ve kapanmamış etiketleri otomatik düzelt',
     normalizeNoBlock: 'Düzeltme yalnızca flowchart/graph bloklarında çalışır.',
     normalizeUnchanged: 'ASCII-güvenli: zaten uygun durumda.',
     normalizeDone: 'Düzeltildi{detail}.',

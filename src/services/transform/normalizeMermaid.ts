@@ -2,12 +2,16 @@
  * Flowchart/graph kaynağını ASCII-güvenli hale getirir: etiketli okları `-->|"etiket"|`
  * biçimine çevirir, ASCII dışı/boşluklu kimlikleri n1, n2… kimliklerine taşır.
  * Diğer diyagram türlerine, tırnak içeriğine, `%%` yorumlarına ve frontmatter'a dokunmaz.
+ * Kapanmamış etiketleri kapatan `closeUnclosedLabels` da aynı satır sınıflandırmasını kullanır.
  */
 
 import { FRONTMATTER_RE, diagramBody } from './diagramBody'
 
-const DIRECTIVE_RE =
-  /^(%%|subgraph\b|end\b|classDef\b|class\b|linkStyle\b|style\b|click\b|direction\b|graph\b|flowchart\b)/i
+export const DIRECTIVE_RE =
+  /^(%%|subgraph\b|end\b|classDef\b|class\b|linkStyle\b|style\b|click\b|direction\b|accTitle\b|accDescr\b|graph\b|flowchart\b)/i
+
+/** Çok satırlı açıklama bloğunun açılışı (`accDescr {`); gövde ilk `}` karakterine dek düz metindir. */
+export const ACC_DESCR_BLOCK_OPEN_RE = /^\s*accDescr\s*\{/i
 
 const VALID_ASCII_ID_RE = /^[A-Za-z_][A-Za-z0-9_-]*$/
 
@@ -283,8 +287,6 @@ export function normalizeMermaid(input: string): NormalizeReport {
     return { code: input, renamed: 0, quoted: 0, unchanged: true }
   }
 
-  const { frontmatter, body } = splitFrontmatter(input)
-
   const reserved = new Set<string>([
     'flowchart',
     'graph',
@@ -315,12 +317,40 @@ export function normalizeMermaid(input: string): NormalizeReport {
     quoted: 0,
   }
 
-  const lines = body.split('\n')
+  const { frontmatter, processed, isDirective } = mapFlowLines(input, (line) =>
+    normalizeFlowLine(line, ctx),
+  )
+
+  // Rename'ler belgenin sonunda keşfedilmiş olabilir: direktif referansları ikinci geçişte güncellenir.
+  const out = processed.map((text, idx) =>
+    isDirective[idx] ? applyRenamesToDirective(text, ctx.renameMap) : text,
+  )
+
+  const code = frontmatter + out.join('\n')
+  const unchanged = code === input
+  return { code, renamed: ctx.renamed, quoted: ctx.quoted, unchanged }
+}
+
+interface FlowPass {
+  frontmatter: string
+  /** Gövde satırlarıyla aynı sırada; direktif ve blok satırları olduğu gibi. */
+  processed: string[]
+  /** Düğüm kimliğine başvurabilen satır: yeniden adlandırma geçişinde güncellenir. */
+  isDirective: boolean[]
+}
+
+/**
+ * Frontmatter'ı ayırır; direktif, yorum ve blok satırlarına (`%%{…}%%`, `accDescr {…}`) dokunmaz,
+ * kalan her satırı `onFlowLine`'dan geçirir.
+ */
+function mapFlowLines(input: string, onFlowLine: (line: string) => string): FlowPass {
+  const { frontmatter, body } = splitFrontmatter(input)
   const processed: string[] = []
   const isDirective: boolean[] = []
   let inDirective = false
+  let inAccDescrBlock = false
 
-  for (const line of lines) {
+  for (const line of body.split('\n')) {
     if (inDirective) {
       if (/\}%%/.test(line)) inDirective = false
       processed.push(line)
@@ -333,23 +363,177 @@ export function normalizeMermaid(input: string): NormalizeReport {
       isDirective.push(true)
       continue
     }
+    if (inAccDescrBlock) {
+      if (line.includes('}')) inAccDescrBlock = false
+      // Gövde düz metin: düğüme çevrilmediği gibi yeniden adlandırma geçişine de girmez.
+      processed.push(line)
+      isDirective.push(false)
+      continue
+    }
+    if (ACC_DESCR_BLOCK_OPEN_RE.test(line)) {
+      if (!line.includes('}')) inAccDescrBlock = true
+      processed.push(line)
+      isDirective.push(true)
+      continue
+    }
     if (DIRECTIVE_RE.test(line.trim())) {
       processed.push(line)
       isDirective.push(true)
       continue
     }
-    processed.push(normalizeFlowLine(line, ctx))
+    processed.push(onFlowLine(line))
     isDirective.push(false)
   }
+  return { frontmatter, processed, isDirective }
+}
 
-  // Rename'ler belgenin sonunda keşfedilmiş olabilir: direktif referansları ikinci geçişte güncellenir.
-  const out = lines.map((_line, idx) =>
-    isDirective[idx] ? applyRenamesToDirective(processed[idx], ctx.renameMap) : processed[idx],
-  )
+// Şekil açılışı: kimlikten sonra gelen `[`, `(`, `{`, `>` ve ardından sürüklediği karakterler (`((`, `([`, `[~`…).
+const SHAPE_OPENER_RE = /^[[({>][({[>~\\/]*/
+// Açılıştan hemen önce gelebilen karakter: kimlik karakteri ya da yeni şekil sözdiziminin `@`'i (`A@{ … }`).
+const SHAPE_AFTER_RE = /[\p{L}\p{N}_@]/u
+const SHAPE_PAIRS: Record<string, string> = { '[': ']', '(': ')', '{': '}', '>': ']' }
 
-  const code = frontmatter + out.join('\n')
-  const unchanged = code === input
-  return { code, renamed: ctx.renamed, quoted: ctx.quoted, unchanged }
+/** `((` → `))`, `([` → `])`, `[~` → `~]` gibi: açılışı ters çevirip köşeli karakterleri eşleştirir. */
+function shapeCloser(opener: string): string {
+  return [...opener]
+    .reverse()
+    .map((ch) => SHAPE_PAIRS[ch] ?? ch)
+    .join('')
+}
+
+/** Metnin sonunda kapatıcının en uzun önekinin uzunluğu (`A[[x]` için `]]`'den 1). */
+function closerPrefixLength(text: string, closer: string): number {
+  let len = Math.min(text.length, closer.length)
+  while (len > 0 && !text.endsWith(closer.slice(0, len))) len -= 1
+  return len
+}
+
+// Etiketi bitiren bağlantı belirteçleri: `&` zinciri ve tam oklar (`-->`, `---`, `-.->`, `==>`, `~~~`,
+// `x-->`, `<-->`); tamamlanmamış oklar (`--`, `==`) sayılmaz.
+const LINK_RE = /^(?:&|[xo<]?(?:-{2,}[-xo>]|={2,}[=xo>]|-?\.+-[xo>]?|~~~+))/
+// Bağlantıdan sonra yeni bir düğüm şekli başlıyor: `--> B[`, `--> B("…")`.
+const NODE_AFTER_LINK_RE = /^\s*[\p{L}\p{N}_@-]+["`]?[[({>]/u
+
+/** Metin bağlantıyla (`-->`, `&`) ya da etiketli oka (`-- etiket -->`) başlıyorsa uzunluğu; yoksa 0. */
+function linkLength(text: string): number {
+  const plain = text.match(LINK_RE)
+  if (plain) return plain[0].length
+  for (const rule of LABELED_EDGE_RULES) {
+    const labeled = text.match(rule.re)
+    if (labeled) return labeled[0].length
+  }
+  return 0
+}
+
+/**
+ * `at` konumundaki bağlantının önündeki boşluklardan önce şekli kapatır. Etiketin sonuna karışmış
+ * kapatıcı parçası yerinde kalır, açık tırnak onun önüne gelir (`A["Başla]` → `A["Başla"]`).
+ */
+function closeBeforeLink(stmt: string, at: number, closer: string, inQuote: boolean): string {
+  let cut = at
+  while (cut > 0 && /\s/.test(stmt[cut - 1])) cut -= 1
+  const kept = closerPrefixLength(stmt.slice(0, cut), closer)
+  const head = stmt.slice(0, cut - kept)
+  return `${head}${inQuote ? '"' : ''}${closer}${stmt.slice(cut)}`
+}
+
+/**
+ * Deyimdeki ilk kapanmamış şekli kapatır: bağlantıdan önce (`A[Etiket --> B`) ya da deyimin sonunda
+ * (`B[Etiket`); açık tırnak da kapatılır.
+ */
+function closeOpenShape(stmt: string): string {
+  let inQuote = false
+  let inPipe = false
+  let closer: string | null = null
+  for (let i = 0; i < stmt.length; i += 1) {
+    const ch = stmt[i]
+    if (ch === '"') {
+      inQuote = !inQuote
+      continue
+    }
+
+    if (closer !== null) {
+      const rest = stmt.slice(i)
+      if (rest.startsWith(closer)) {
+        if (!inQuote) {
+          i += closer.length - 1
+          closer = null
+          continue
+        }
+        // Tırnak açık ama kapatıcıdan sonra bağlantı geliyor: kapatıcı gerçektir, eksik olan tırnaktır.
+        if (linkLength(rest.slice(closer.length).trimStart())) return `${stmt.slice(0, i)}"${rest}`
+        continue
+      }
+      const link = linkLength(rest)
+      if (link) {
+        // Açık şekilde bağlantı: bağlantıdan sonra kapatıcı yoksa ya da ondan önce yeni şekil açılıyorsa
+        // etiket bağlantının önünde biter; aksi halde bağlantı etiketin içindedir (`A[x --> y]`).
+        // Tırnak içindeyse yalnız bağlantıdan sonra yeni düğüm başlaması yeter (`A["Başla --> B["Bitir"]`).
+        const end = i + link
+        const after = stmt.slice(end)
+        const next = stmt.indexOf(closer, end)
+        const unlabeled = next === -1 || /[[({]/.test(after.slice(0, next - end))
+        if (inQuote ? NODE_AFTER_LINK_RE.test(after) : unlabeled) {
+          return closeBeforeLink(stmt, i, closer, inQuote)
+        }
+        i = end - 1
+      }
+      continue
+    }
+
+    if (inQuote) continue
+    if (ch === '|') {
+      inPipe = !inPipe
+      continue
+    }
+    if (inPipe) continue
+    if (SHAPE_AFTER_RE.test(stmt[i - 1] ?? '')) {
+      const opener = stmt.slice(i).match(SHAPE_OPENER_RE)
+      if (opener) {
+        closer = shapeCloser(opener[0])
+        i += opener[0].length - 1
+      }
+    }
+  }
+  if (closer === null) return stmt
+  // Kapatıcı sondaki boşluklardan önce, eksik kapatıcı parçasının yerine gelir (`A[[x]` → `A[[x]]`).
+  const ws = stmt.match(/\s*$/)?.[0] ?? ''
+  const body = stmt.slice(0, stmt.length - ws.length)
+  const kept = closerPrefixLength(body, closer)
+  return `${body.slice(0, body.length - kept)}${inQuote ? '"' : ''}${closer}${ws}`
+}
+
+/** Her geçiş bir şekil kapattığından en fazla açılış sayısı kadar geçiş yeter. */
+function closeOpenShapes(stmt: string): string {
+  let out = stmt
+  const passes = (stmt.match(/[[({>]/g) ?? []).length
+  for (let n = 0; n < passes; n += 1) {
+    const next = closeOpenShape(out)
+    if (next === out) break
+    out = next
+  }
+  return out
+}
+
+function closeFlowLine(line: string): string {
+  if (!line.trim()) return line
+  const commentIdx = findCommentIndex(line)
+  const head = commentIdx === -1 ? line : line.slice(0, commentIdx)
+  const tail = commentIdx === -1 ? '' : line.slice(commentIdx)
+  return splitStatements(head)
+    .map(closeOpenShapes)
+    .join(';') + tail
+}
+
+/**
+ * Kapanmamış düğüm etiketini kapatır (`B[Etiket` → `B[Etiket]`, `A[Etiket --> B` → `A[Etiket] --> B`).
+ * Tahminî bir onarım olduğundan yalnızca kaynak çözümlenmiyorken denenmeli ve sonuç Mermaid
+ * ayrıştırıcısıyla doğrulanmalıdır.
+ */
+export function closeUnclosedLabels(input: string): string {
+  if (!isFlowchartLike(input)) return input
+  const { frontmatter, processed } = mapFlowLines(input, closeFlowLine)
+  return frontmatter + processed.join('\n')
 }
 
 function splitFrontmatter(input: string): { frontmatter: string; body: string } {
