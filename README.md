@@ -13,19 +13,40 @@ My Flowchart is a clean, fast interface for creating flowcharts, sequence diagra
 ## Screenshots
 
 <p align="center">
-  <img src="docs/images/rsm1.jpeg" alt="My Flowchart main screen: Mermaid code on the left, live diagram preview on the right" width="900">
+  <img src="docs/images/editor.webp" alt="My Flowchart editor: Mermaid source on the left, the live rendered sequence diagram on the right" width="900">
   <br>
-  <em>Mermaid code on the left, live preview on the right</em>
+  <em>Write Mermaid on the left — the preview on the right updates as you type</em>
 </p>
 
-<p align="center">
-  <img src="docs/images/rsm3.jpeg" alt="Full-screen diagram preview" width="900">
-  <br>
-  <em>Full-screen preview — zoom, pan and fit to screen</em>
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/diagram-look.webp" alt="Diagram look panel next to the preview: ready-made looks, layout and a grid of themes drawn live" width="100%"></td>
+    <td width="50%" align="center"><img src="docs/images/templates.webp" alt="Template gallery: 78 templates with search, type filter and feature badges" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Diagram look panel — ready-made looks and every theme drawn live</em></td>
+    <td align="center"><em>78 templates with search, type filter and feature badges</em></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/text-view.webp" alt="Text view: the same sequence diagram drawn as Unicode art in a terminal-style card" width="100%"></td>
+    <td width="50%" align="center"><img src="docs/images/syntax-tree.webp" alt="Syntax tree view: the selected tree node highlights its source in the editor" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Text view — the same diagram as copyable text, for terminals and READMEs</em></td>
+    <td align="center"><em>Syntax tree — click a node to select it in the editor</em></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/hand-drawn.webp" alt="Hand-drawn ready-made look: a green pencil-sketch flowchart" width="100%"></td>
+    <td width="50%" align="center"><img src="docs/images/dark.webp" alt="My Flowchart in dark theme showing a git graph" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Hand-drawn ready-made look</em></td>
+    <td align="center"><em>Dark theme — the diagram theme follows the app theme</em></td>
+  </tr>
+</table>
 
 <p align="center">
-  <img src="docs/images/rsm2.jpeg" alt="Export menu: PNG, SVG, Markdown, Mermaid source and JSON" width="300">
+  <img src="docs/images/export.webp" alt="Export menu with six formats: PNG, SVG, text, Markdown, Mermaid source and JSON" width="400">
   <br>
   <em>Export in 6 formats: PNG, SVG, text, Markdown, <code>.mmd</code>, JSON</em>
 </p>
