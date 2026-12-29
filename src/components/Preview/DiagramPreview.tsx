@@ -271,6 +271,7 @@ export function DiagramPreview() {
   const textFresh = visibleRender?.format === 'ascii' && isFresh
   // Ağaç görünümünde kart yok: yakınlaştırma kapalı, içerik kendi kaydırma alanında akar.
   const isTree = view === 'tree'
+  const panelShown = panelOpen && view === 'svg'
 
   const clampZoom = useCallback((z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)), [])
   const svgSize = useMemo(
@@ -625,8 +626,9 @@ export function DiagramPreview() {
         onFit={applyFit}
         zoomDisabled={isTree}
         switcher={viewSwitcher}
-        panelOpen={panelOpen}
-        onTogglePanel={() => setPanelOpen(!panelOpen)}
+        panelOpen={panelShown}
+        onTogglePanel={() => setPanelOpen(!panelShown)}
+        lookDisabled={view !== 'svg'}
         onImport={() => fileInputRef.current?.click()}
         importing={importing}
         onShare={handleShare}
@@ -664,7 +666,7 @@ export function DiagramPreview() {
 
       <div className="relative flex min-h-0 flex-1">
         {/* Panel, düğmesinin yanında olması için önizlemenin sol kenarına yaslanır. */}
-        {panelOpen ? <DiagramSettingsPanel onClose={() => setPanelOpen(false)} /> : null}
+        {panelShown ? <DiagramSettingsPanel onClose={() => setPanelOpen(false)} /> : null}
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
 
           <div
@@ -888,6 +890,7 @@ interface ToolbarProps {
   switcher: React.ReactNode
   panelOpen: boolean
   onTogglePanel: () => void
+  lookDisabled: boolean
   onImport: () => void
   importing: boolean
   onShare: () => void
@@ -983,6 +986,7 @@ function Toolbar(props: ToolbarProps) {
         side="bottom"
         variant={props.panelOpen ? 'primary' : 'ghost'}
         aria-pressed={props.panelOpen}
+        disabled={props.lookDisabled}
         onClick={props.onTogglePanel}
       >
         <SlidersHorizontal />

@@ -3,12 +3,41 @@ import { FilePlus, Search, Sparkles } from 'lucide-react'
 
 import { Modal } from '../Layout/Modal'
 import { TEMPLATES } from '../../data/templates'
-import { DIAGRAM_TYPE_LABELS, type DiagramType } from '../../types/project'
+import {
+  DIAGRAM_TYPE_LABELS,
+  type DiagramType,
+  type TemplateFeature,
+} from '../../types/project'
 import { useDiagramStore } from '../../store/diagramStore'
+import { useSettingsStore } from '../../store/settingsStore'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useTranslation } from '../../lib/i18n'
+import type { TranslationKey } from '../../lib/i18nRuntime'
 import { TypeGlyph } from './TypeGlyph'
 
 export type GalleryMode = 'browse' | 'new'
+
+const DESKTOP_QUERY = '(min-width: 768px)'
+
+const FEATURE_LABELS: Record<TemplateFeature, TranslationKey> = {
+  style: 'gallery.features.style',
+  shapes: 'gallery.features.shapes',
+  icons: 'gallery.features.icons',
+  markdown: 'gallery.features.markdown',
+  math: 'gallery.features.math',
+  handDrawn: 'gallery.features.handDrawn',
+  themeVariables: 'gallery.features.themeVariables',
+}
+
+const FEATURE_DESCS: Record<TemplateFeature, TranslationKey> = {
+  style: 'gallery.features.styleDesc',
+  shapes: 'gallery.features.shapesDesc',
+  icons: 'gallery.features.iconsDesc',
+  markdown: 'gallery.features.markdownDesc',
+  math: 'gallery.features.mathDesc',
+  handDrawn: 'gallery.features.handDrawnDesc',
+  themeVariables: 'gallery.features.themeVariablesDesc',
+}
 
 interface TemplateGalleryProps {
   open: boolean
@@ -20,6 +49,8 @@ interface TemplateGalleryProps {
 export function TemplateGallery({ open, onClose, mode = 'browse' }: TemplateGalleryProps) {
   const loadProject = useDiagramStore((s) => s.loadProject)
   const newDocument = useDiagramStore((s) => s.newDocument)
+  const setDiagramPanelOpen = useSettingsStore((s) => s.setDiagramPanelOpen)
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const [filter, setFilter] = useState<DiagramType | 'all'>('all')
   const [query, setQuery] = useState('')
   const { locale, dict, t } = useTranslation()
@@ -42,7 +73,11 @@ export function TemplateGallery({ open, onClose, mode = 'browse' }: TemplateGall
     return localized.filter(({ tpl, title, description, code }) => {
       if (filter !== 'all' && tpl.type !== filter) return false
       if (!q) return true
+      const feature = (tpl.features ?? []).some((f) =>
+        t(FEATURE_LABELS[f]).toLocaleLowerCase(locale).includes(q),
+      )
       return (
+        feature ||
         title.toLocaleLowerCase(locale).includes(q) ||
         description.toLocaleLowerCase(locale).includes(q) ||
         (hints[tpl.type] ?? '').toLocaleLowerCase(locale).includes(q) ||
@@ -50,7 +85,7 @@ export function TemplateGallery({ open, onClose, mode = 'browse' }: TemplateGall
         code.toLocaleLowerCase(locale).includes(q)
       )
     })
-  }, [localized, filter, query, locale, hints])
+  }, [localized, filter, query, locale, hints, t])
 
   const grouped = useMemo(() => {
     const map = new Map<DiagramType, typeof filtered>()
@@ -69,14 +104,18 @@ export function TemplateGallery({ open, onClose, mode = 'browse' }: TemplateGall
   }
 
   // Bildirim `loadProject`'e verilir: sonradan setToast yedekleme hatası uyarısını ezerdi.
-  const apply = (code: string, title: string, description: string) => {
+  // Görünüm ayarı uygulayan şablonda diyagram paneli açılır: kullanıcı neyin değiştiğini görür.
+  const apply = (item: (typeof localized)[number]) => {
+    const { tpl, title, description, code } = item
     loadProject({
       code,
       title,
       description,
+      look: tpl.look,
       backupCurrent: true,
-      notice: t('gallery.toastLoad', { title }),
+      notice: tpl.look ? t('gallery.toastLoadLook', { title }) : t('gallery.toastLoad', { title }),
     })
+    if (tpl.look && isDesktop) setDiagramPanelOpen(true)
     close()
   }
 
@@ -136,6 +175,7 @@ export function TemplateGallery({ open, onClose, mode = 'browse' }: TemplateGall
 
       <div className="space-y-6 p-4">
         <p className="text-sm text-text-muted">{t('gallery.intro')}</p>
+        <p className="text-xs leading-relaxed text-text-subtle">{t('gallery.lookNote')}</p>
 
         {isNew ? (
           <button
@@ -164,26 +204,42 @@ export function TemplateGallery({ open, onClose, mode = 'browse' }: TemplateGall
               <h3 className="text-sm font-semibold text-text">{DIAGRAM_TYPE_LABELS[type]}</h3>
               {hints[type] ? <p className="mb-2 mt-0.5 text-xs text-text-subtle">{hints[type]}</p> : null}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map(({ tpl, title, description, code }) => (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    onClick={() => apply(code, title, description)}
-                    className="group flex items-start gap-3 rounded-lg border border-border bg-bg-surface p-3 text-left transition hover:border-primary hover:shadow-md"
-                  >
-                    <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-soft transition group-hover:scale-105">
-                      <TypeGlyph type={tpl.type} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-text group-hover:text-primary">
-                        {title}
+                {items.map((item) => {
+                  const { tpl, title, description } = item
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => apply(item)}
+                      className="group flex items-start gap-3 rounded-lg border border-border bg-bg-surface p-3 text-left transition hover:border-primary hover:shadow-md"
+                    >
+                      <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-soft transition group-hover:scale-105">
+                        <TypeGlyph type={tpl.type} />
                       </span>
-                      <span className="mt-1 block text-xs leading-relaxed text-text-subtle">
-                        {description}
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium text-text group-hover:text-primary">
+                          {title}
+                        </span>
+                        <span className="mt-1 block text-xs leading-relaxed text-text-subtle">
+                          {description}
+                        </span>
+                        {tpl.features?.length ? (
+                          <span className="mt-1.5 flex flex-wrap gap-1">
+                            {tpl.features.map((feature) => (
+                              <span
+                                key={feature}
+                                title={t(FEATURE_DESCS[feature])}
+                                className="rounded-full bg-primary-soft px-2 py-0.5 text-2xs font-medium text-primary"
+                              >
+                                {t(FEATURE_LABELS[feature])}
+                              </span>
+                            ))}
+                          </span>
+                        ) : null}
                       </span>
-                    </span>
-                  </button>
-                ))}
+                    </button>
+                  )
+                })}
               </div>
             </section>
           ))

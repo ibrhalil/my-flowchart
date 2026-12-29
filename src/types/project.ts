@@ -119,6 +119,25 @@ export interface ProjectFile {
   updatedAt: number
 }
 
+/** Şablonun gösterdiği kişileştirme özellikleri; galeride rozet olarak görünür. */
+export type TemplateFeature =
+  | 'style'
+  | 'shapes'
+  | 'icons'
+  | 'markdown'
+  | 'math'
+  | 'handDrawn'
+  | 'themeVariables'
+
+/** Şablonun görselini verdiği görünüm ayarları; şablon yüklenirken uygulanır. */
+export interface TemplateLook {
+  handDrawn?: boolean
+  markdownLabels?: boolean
+  math?: boolean
+  /** Mevcut listeye eklenecek ikon paketleri, boşlukla ayrılır (`fa mdi`) */
+  iconPacks?: string
+}
+
 export interface TemplateEntry {
   id: string
   type: DiagramType
@@ -131,6 +150,8 @@ export interface TemplateEntry {
   code: string
   /** EN arayüzde yüklenecek kaynak (yoksa `code` kullanılır) */
   codeEn?: string
+  features?: readonly TemplateFeature[]
+  look?: TemplateLook
 }
 
 export interface HistoryEntry {

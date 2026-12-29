@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 
 import { DEFAULT_TEMPLATE, TEMPLATES } from '../data/templates'
-import type { HistoryEntry, AppTheme } from '../types/project'
+import type { HistoryEntry, AppTheme, TemplateLook } from '../types/project'
 import { rt, getRuntimeLocale } from '../lib/i18nRuntime'
-import { useSettingsStore } from './settingsStore'
+import { useSettingsStore, type SettingsPatch } from './settingsStore'
 import * as draftStorage from '../services/storage/draftStorage'
 import * as history from '../services/storage/localHistory'
 import { consumeErasedMark, eraseAppStorage, markErased } from '../services/storage/appStorage'
@@ -25,13 +25,18 @@ export interface DiagramState {
   setTitle: (t: string) => void
   setDescription: (d: string) => void
   setCode: (c: string) => void
-  /** Dış import/şablon yükleme. theme/pngScale verilirse ayarlara da yansıtılır. */
+  /**
+   * Dış import/şablon yükleme. theme/pngScale verilirse ayarlara da yansıtılır, `look` şablonun
+   * görünüm ayarlarını uygular; yeni belge diyagram görünümünde açılır.
+   */
   loadProject: (p: {
     code: string
     title?: string
     description?: string
     theme?: AppTheme
     pngScale?: number
+    /** Şablonun böyle görünmesi için gereken diyagram görünümü ayarları */
+    look?: TemplateLook
     /** Mevcut belge kaydedilmemiş olarak işaretlenmese de (örn. açılışta) geçmişe yedeklenir. */
     backupCurrent?: boolean
     /** Başarılı yüklemede `Yüklendi` yerine gösterilecek bildirim. */
@@ -93,6 +98,15 @@ function backupDirtyState(get: () => DiagramState): boolean {
   return get().dirty
 }
 
+/** İkon paketi listesine (`fa mdi`) `added` içindeki paketleri ekler; kullanıcının paketleri korunur. */
+function mergeIconPacks(current: string, added: string): string {
+  const packs = current.split(/[\s,]+/).filter(Boolean)
+  for (const pack of added.split(/\s+/)) {
+    if (pack && !packs.includes(pack)) packs.push(pack)
+  }
+  return packs.join(' ')
+}
+
 export const useDiagramStore = create<DiagramState>((set, get) => ({
   title: initial.title,
   description: initial.description,
@@ -108,9 +122,18 @@ export const useDiagramStore = create<DiagramState>((set, get) => ({
   setCode: (code) => set({ code, updatedAt: Date.now(), dirty: true }),
 
   loadProject: (p) => {
-    const patch: Partial<{ theme: AppTheme; pngScale: number }> = {}
+    const patch: SettingsPatch = { previewFormat: 'svg' }
     if (p.theme) patch.theme = p.theme
     if (typeof p.pngScale === 'number') patch.pngScale = p.pngScale
+    const look = p.look
+    if (look) {
+      if (typeof look.handDrawn === 'boolean') patch.handDrawn = look.handDrawn
+      if (typeof look.markdownLabels === 'boolean') patch.markdownLabels = look.markdownLabels
+      if (typeof look.math === 'boolean') patch.math = look.math
+      if (look.iconPacks) {
+        patch.iconPacks = mergeIconPacks(useSettingsStore.getState().iconPacks, look.iconPacks)
+      }
+    }
     if (Object.keys(patch).length) {
       try {
         useSettingsStore.getState().apply(patch)

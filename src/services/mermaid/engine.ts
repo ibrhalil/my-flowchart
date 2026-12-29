@@ -83,11 +83,34 @@ export function iconNamesIn(text: string, pack: string): string[] {
   return [...names]
 }
 
+/** Font Awesome paketleri (`fa`, `fas`…): Iconify'de ikon adları `fa-` öneksiz durur. */
+const FA_PACK_RE = /^fa[bdklrs]?$/
+
+const withoutFaPrefix = (name: string): string => name.replace(/^fa-/, '')
+
+/**
+ * Etiketlerde `fa:fa-car` eklenti tarafından `car` olarak okunur; şekil ikonlarında (`icon: "fa:fa-car"`)
+ * ve zihin haritası `::icon()`'unda ise `fa-car` aranır. İndirilen pakete takma ad eklenerek iki yazım da bulunur.
+ */
+function withFaAliases(data: IconifyJSON, names: readonly string[]): IconifyJSON {
+  const icons = { ...data.icons }
+  let added = false
+  for (const name of names) {
+    const short = withoutFaPrefix(name)
+    if (name === short || !icons[short] || icons[name]) continue
+    icons[name] = icons[short]
+    added = true
+  }
+  return added ? { ...data, icons } : data
+}
+
 /** Tam paketi ya da (Iconify API'sinde) yalnız `names` ikonlarını indirir. */
 async function fetchIconPack(pack: IconPackSource, names: readonly string[]): Promise<IconifyJSON> {
+  const faPack = FA_PACK_RE.test(pack.name)
+  const wanted = faPack ? [...new Set(names.map(withoutFaPrefix))] : names
   const url = pack.whole
     ? pack.url
-    : `${pack.url}${pack.url.includes('?') ? '&' : '?'}icons=${encodeURIComponent(names.join(','))}`
+    : `${pack.url}${pack.url.includes('?') ? '&' : '?'}icons=${encodeURIComponent(wanted.join(','))}`
   const res = await fetch(url)
   if (!res.ok) throw new Error(`Icon pack "${pack.name}" could not be downloaded (${res.status})`)
   const data: unknown = await res.json()
@@ -97,9 +120,9 @@ async function fetchIconPack(pack: IconPackSource, names: readonly string[]): Pr
     typeof (data as { prefix?: unknown }).prefix !== 'string' ||
     typeof (data as { icons?: unknown }).icons !== 'object'
   ) {
-    throw new Error(`Icon pack "${pack.name}" has none of the requested icons (${names.join(', ')})`)
+    throw new Error(`Icon pack "${pack.name}" has none of the requested icons (${wanted.join(', ')})`)
   }
-  return data as IconifyJSON
+  return faPack ? withFaAliases(data as IconifyJSON, names) : (data as IconifyJSON)
 }
 
 function mermaidConfig(cfg: RenderConfig) {

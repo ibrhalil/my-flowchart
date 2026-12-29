@@ -28,6 +28,7 @@ export const TEMPLATES: TemplateEntry[] = [
     description: 'classDef ile renkli düğümler.',
     titleEn: 'Styled Flowchart',
     descriptionEn: 'Colorful nodes using classDef.',
+    features: ['style'],
     code: `flowchart LR
     A[Talep]:::primary --> B[Doğrula]:::warn
     B --> C[Onayla]:::ok
@@ -190,32 +191,32 @@ export const TEMPLATES: TemplateEntry[] = [
     axisFormat %d.%m
 
     section Tasarım
-    Wireframe       :a1, 2025-01-01, 5d
+    Wireframe       :a1, 2027-01-04, 5d
     UI              :after a1, 7d
 
     section Geliştirme
-    Backend API     :2025-01-08, 10d
-    Frontend        :2025-01-12, 12d
+    Backend API     :2027-01-11, 10d
+    Frontend        :2027-01-15, 12d
 
     section Yayın
-    Test            :2025-01-25, 5d
-    Yayına alma     :milestone, 2025-02-01, 0d`,
+    Test            :2027-01-28, 5d
+    Yayına alma     :milestone, 2027-02-05, 0d`,
     codeEn: `gantt
     title Release Schedule
     dateFormat YYYY-MM-DD
     axisFormat %d.%m
 
     section Design
-    Wireframe       :a1, 2025-01-01, 5d
+    Wireframe       :a1, 2027-01-04, 5d
     UI              :after a1, 7d
 
     section Development
-    Backend API     :2025-01-08, 10d
-    Frontend        :2025-01-12, 12d
+    Backend API     :2027-01-11, 10d
+    Frontend        :2027-01-15, 12d
 
     section Release
-    Testing         :2025-01-25, 5d
-    Go live         :milestone, 2025-02-01, 0d`,
+    Testing         :2027-01-28, 5d
+    Go live         :milestone, 2027-02-05, 0d`,
   },
   {
     id: 'tpl-pie',
@@ -471,7 +472,7 @@ export const TEMPLATES: TemplateEntry[] = [
     id: 'tpl-class-observer',
     type: 'classDiagram',
     title: 'Observer Tasarım Deseni',
-    description: 'Gözlemci deseni: interface, realisazyon ve agregasyon.',
+    description: 'Gözlemci deseni: interface, realizasyon ve agregasyon.',
     titleEn: 'Observer Design Pattern',
     descriptionEn: 'Observer pattern: interface, realization and aggregation.',
     code: `classDiagram
@@ -594,7 +595,7 @@ export const TEMPLATES: TemplateEntry[] = [
     titleEn: 'Product Roadmap',
     descriptionEn: 'Quarterly milestones and goals.',
     code: `timeline
-    title Ürün Yol Haritası 2025
+    title Ürün Yol Haritası 2027
     section Q1
         MVP yayını
         Beta davetiyeleri
@@ -608,7 +609,7 @@ export const TEMPLATES: TemplateEntry[] = [
         Kurumsal özellikler
         Yıllık değerlendirme`,
     codeEn: `timeline
-    title Product Roadmap 2025
+    title Product Roadmap 2027
     section Q1
         MVP release
         Beta invitations
@@ -635,8 +636,8 @@ export const TEMPLATES: TemplateEntry[] = [
     y-axis Düşük Etki --> Yüksek Etki
     quadrant-1 Stratejik Projeler
     quadrant-2 Hızlı Kazançlar
-    quadrant-3 İmkanlar
-    quadrant-4 Rutin İşler
+    quadrant-3 Arada Yapılacaklar
+    quadrant-4 Karşılıksız İşler
     "Bug düzeltme": [0.2, 0.8]
     "Yeni temel özellik": [0.8, 0.9]
     "Dokümantasyon": [0.3, 0.3]
@@ -647,8 +648,8 @@ export const TEMPLATES: TemplateEntry[] = [
     y-axis Low Impact --> High Impact
     quadrant-1 Strategic Projects
     quadrant-2 Quick Wins
-    quadrant-3 Opportunities
-    quadrant-4 Routine Work
+    quadrant-3 Fill-ins
+    quadrant-4 Thankless tasks
     "Bug fix": [0.2, 0.8]
     "New core feature": [0.8, 0.9]
     "Documentation": [0.3, 0.3]
@@ -1134,7 +1135,7 @@ export const TEMPLATES: TemplateEntry[] = [
     axisFormat %d.%m
 
     section Hazırlık
-    Pazar araştırması :done, a1, 2025-01-06, 10d
+    Pazar araştırması :done, a1, 2027-01-04, 10d
     Tasarım           :active, a2, after a1, 14d
 
     section Geliştirme
@@ -1150,7 +1151,7 @@ export const TEMPLATES: TemplateEntry[] = [
     axisFormat %d.%m
 
     section Preparation
-    Market research :done, a1, 2025-01-06, 10d
+    Market research :done, a1, 2027-01-04, 10d
     Design          :active, a2, after a1, 14d
 
     section Development
@@ -1296,16 +1297,18 @@ export const TEMPLATES: TemplateEntry[] = [
     descriptionEn: 'The key moments of a company or project across the years.',
     code: `timeline
     title Şirket tarihçesi
-    2020 : Kuruluş : İlk 3 çalışan
-    2021 : İlk ürün yayınlandı
-    2022 : 10.000 kullanıcı : Yatırım alındı
-    2023 : Yurt dışına açılma`,
+    2022 : Kuruluş : İlk 3 çalışan
+    2023 : İlk ürün yayınlandı
+    2024 : 10.000 kullanıcı : Yatırım alındı
+    2025 : Yurt dışına açılma
+    2026 : Mobil uygulama`,
     codeEn: `timeline
     title Company history
-    2020 : Founded : First 3 employees
-    2021 : First product released
-    2022 : 10,000 users : Raised funding
-    2023 : Expanded abroad`,
+    2022 : Founded : First 3 employees
+    2023 : First product released
+    2024 : 10,000 users : Raised funding
+    2025 : Expanded abroad
+    2026 : Mobile app`,
   },
   {
     id: 'tpl-quadrant-eisenhower',
@@ -1458,31 +1461,34 @@ BiRel(orders, mail, "Sends confirmation e-mails", "SMTP")`,
     id: 'tpl-c4beta-container',
     type: 'c4',
     title: 'C4 Konteyner Diyagramı',
-    description: 'Yeni c4-beta sözdizimiyle uygulamalar ve veri tabanları.',
+    description: 'Yeni c4-beta sözdizimiyle uygulamalar ve veri tabanları; style ve :::tag ile biçimlendirme.',
     titleEn: 'C4 Container Diagram',
-    descriptionEn: 'Apps and databases with the new c4-beta syntax.',
+    descriptionEn: 'Apps and databases with the new c4-beta syntax; styled with style and :::tag.',
+    features: ['style'],
     code: `c4-beta container
-title Sipariş Platformu - Konteynerler
-person musteri "Müşteri" "Online sipariş verir."
-softwareSystem platform "Sipariş Platformu" "Müşterilerin online sipariş vermesini sağlar." {
-  container arayuz "Web Uygulaması" "Sipariş ekranını gösterir." "TypeScript"
-  container veritabani "Veritabanı" "Siparişleri saklar." "PostgreSQL" :::depo
+ title Sipariş Platformu - Konteynerler
+ person musteri "Müşteri" "Online sipariş verir."
+ softwareSystem platform "Sipariş Platformu" "Müşterilerin online sipariş vermesini sağlar." {
+   container arayuz "Web Uygulaması" "Sipariş ekranını gösterir." "TypeScript"
+   container veritabani "Veritabanı" "Siparişleri saklar." "PostgreSQL" :::depo
 }
-softwareSystem eposta "E-posta Sistemi" "Onayları gönderir." :::harici
-style depo shape:cylinder
-musteri --> arayuz : "Kullanır" "HTTPS"
-arayuz --> veritabani : "Okur ve yazar" "SQL"`,
+ softwareSystem eposta "E-posta Sistemi" "Onayları gönderir." :::harici
+ style depo shape:cylinder
+ musteri --> arayuz : "Kullanır" "HTTPS"
+ arayuz --> veritabani : "Okur ve yazar" "SQL"
+ arayuz --> eposta : "Onay gönderir" "SMTP"`,
     codeEn: `c4-beta container
-title Order Platform - Containers
-person customer "Customer" "Places orders online."
-softwareSystem platform "Order Platform" "Lets customers order online." {
-  container spa "Web App" "Shows the ordering UI." "TypeScript"
-  container db "Database" "Stores orders." "PostgreSQL" :::store
+ title Order Platform - Containers
+ person customer "Customer" "Places orders online."
+ softwareSystem platform "Order Platform" "Lets customers order online." {
+   container spa "Web App" "Shows the ordering UI." "TypeScript"
+   container db "Database" "Stores orders." "PostgreSQL" :::store
 }
-softwareSystem mail "E-mail System" "Sends confirmations." :::external
-style store shape:cylinder
-customer --> spa : "Uses" "HTTPS"
-spa --> db : "Reads and writes" "SQL"`,
+ softwareSystem mail "E-mail System" "Sends confirmations." :::external
+ style store shape:cylinder
+ customer --> spa : "Uses" "HTTPS"
+ spa --> db : "Reads and writes" "SQL"
+ spa --> mail : "Sends confirmations" "SMTP"`,
   },
   {
     id: 'tpl-sankey-budget',
@@ -1662,7 +1668,8 @@ digit = oneOrMore(special("digit")) ;`,
     title: 'Venn Diyagramı',
     description: 'İki ekibin becerileri ve ortak alanı.',
     titleEn: 'Venn Diagram',
-    descriptionEn: 'Two teams, their skills and their overlap.',
+    descriptionEn: 'Two teams, their skills and their overlap; set colors fill the circles.',
+    features: ['style'],
     code: `venn
   title Ekip Becerileri
   set tasarim["Tasarım"]: 12
@@ -1999,6 +2006,707 @@ services:
     return receipt
   }
   Gateway->Customer: 201 Created`,
+  },
+  {
+    id: 'tpl-flow-style',
+    type: 'flowchart',
+    title: 'Ok ve Grup Stilleri',
+    description: 'classDef, linkStyle ve subgraph stili: düğümler, oklar ve gruplar ayrı ayrı renklendirilir.',
+    titleEn: 'Edge and Group Styles',
+    descriptionEn: 'classDef, linkStyle and subgraph styles: nodes, edges and groups colored one by one.',
+    features: ['style'],
+    code: `flowchart LR
+    subgraph TASARIM[Tasarım]
+        A[Fikir] --> B[Eskiz]
+    end
+    subgraph GELISTIRME[Geliştirme]
+        C[Kod] --> D[Test]
+    end
+    B --> C
+    D --> E{Onay?}
+    E -- evet --> F([Yayınla])
+    E -- hayır --> C
+
+    linkStyle 4 stroke:#16a34a,stroke-width:2px
+    linkStyle 5 stroke:#dc2626,stroke-dasharray:5 5
+    style TASARIM fill:#eef2ff,stroke:#6366f1
+    style GELISTIRME fill:#ecfdf5,stroke:#10b981
+    classDef onay fill:#fff7ed,stroke:#f97316,stroke-width:2px
+    class E onay`,
+    codeEn: `flowchart LR
+    subgraph DESIGN[Design]
+        A[Idea] --> B[Sketch]
+    end
+    subgraph DEV[Development]
+        C[Code] --> D[Test]
+    end
+    B --> C
+    D --> E{Approved?}
+    E -- yes --> F([Publish])
+    E -- no --> C
+
+    linkStyle 4 stroke:#16a34a,stroke-width:2px
+    linkStyle 5 stroke:#dc2626,stroke-dasharray:5 5
+    style DESIGN fill:#eef2ff,stroke:#6366f1
+    style DEV fill:#ecfdf5,stroke:#10b981
+    classDef decision fill:#fff7ed,stroke:#f97316,stroke-width:2px
+    class E decision`,
+  },
+  {
+    id: 'tpl-flow-shapes',
+    type: 'flowchart',
+    title: 'Şekil Kataloğu',
+    description: 'Yeni shape sözdizimi (@{ shape: … }) ile on dört düğüm şekli.',
+    titleEn: 'Shape Catalog',
+    descriptionEn: 'Fourteen node shapes with the shape syntax (@{ shape: … }).',
+    features: ['shapes'],
+    code: `flowchart LR
+    A@{ shape: fr-rect, label: 'Alt süreç' }
+    B@{ shape: doc, label: 'Belge' }
+    C@{ shape: delay, label: 'Bekleme' }
+    D@{ shape: bolt, label: 'Olay' }
+    E@{ shape: das, label: 'Disk' }
+    F@{ shape: lin-doc, label: 'Veri' }
+    G@{ shape: tag-rect, label: 'Etiketli işlem' }
+    H@{ shape: bow-rect, label: 'Depolanmış veri' }
+    I@{ shape: cross-circ, label: 'Özet' }
+    J@{ shape: win-pane, label: 'Dahili bellek' }
+    K@{ shape: hourglass, label: 'Harmanla' }
+    L@{ shape: folder, label: 'Klasör' }
+    M@{ shape: notch-rect, label: 'Kart' }
+    N@{ shape: dbl-circ, label: 'Çift daire' }
+
+    A --> B --> C --> D --> E --> F --> G
+    H --> I --> J --> K --> L --> M --> N`,
+    codeEn: `flowchart LR
+    A@{ shape: fr-rect, label: 'Subprocess' }
+    B@{ shape: doc, label: 'Document' }
+    C@{ shape: delay, label: 'Delay' }
+    D@{ shape: bolt, label: 'Event' }
+    E@{ shape: das, label: 'Disk' }
+    F@{ shape: lin-doc, label: 'Data' }
+    G@{ shape: tag-rect, label: 'Tagged process' }
+    H@{ shape: bow-rect, label: 'Stored data' }
+    I@{ shape: cross-circ, label: 'Summary' }
+    J@{ shape: win-pane, label: 'Internal memory' }
+    K@{ shape: hourglass, label: 'Collate' }
+    L@{ shape: folder, label: 'Folder' }
+    M@{ shape: notch-rect, label: 'Card' }
+    N@{ shape: dbl-circ, label: 'Double circle' }
+
+    A --> B --> C --> D --> E --> F --> G
+    H --> I --> J --> K --> L --> M --> N`,
+  },
+  {
+    id: 'tpl-flow-markdown',
+    type: 'flowchart',
+    title: 'Markdown Etiketler',
+    description: 'Ters tırnak içine alınan etiketlerde kalın, italik ve madde imli liste.',
+    titleEn: 'Markdown Labels',
+    descriptionEn: 'Bold, italic and a bullet list in labels wrapped in backticks.',
+    features: ['markdown'],
+    code: `flowchart TD
+    A["\`**Sipariş** alındı\`"] --> B{"\`Stok _yeterli_ mi?\`"}
+    B -- "\`**Evet**\`" --> C["\`Gönderilecekler:\`"]
+    C --> D["\`- Laptop
+- Fare
+- Çanta\`"]
+    B -- "\`**Hayır**\`" --> E["\`_Tedarikçiye_ bildir\`"]`,
+    codeEn: `flowchart TD
+    A["\`**Order** received\`"] --> B{"\`_Enough_ stock?\`"}
+    B -- "\`**Yes**\`" --> C["\`To ship:\`"]
+    C --> D["\`- Laptop
+- Mouse
+- Bag\`"]
+    B -- "\`**No**\`" --> E["\`Notify _the supplier_\`"]`,
+  },
+  {
+    id: 'tpl-flow-icons',
+    type: 'flowchart',
+    title: 'İkonlu Sipariş Akışı',
+    description: 'Etiket ve şekil ikonları (Iconify). Yüklenince "fa" paketi açılır; ikonlar api.iconify.design adresinden indirilir.',
+    titleEn: 'Order Flow with Icons',
+    descriptionEn: 'Label and shape icons (Iconify). Loading it turns on the "fa" pack; icons are downloaded from api.iconify.design.',
+    features: ['icons'],
+    look: { iconPacks: 'fa' },
+    code: `flowchart LR
+    K@{ icon: 'fa:fa-user', form: 'circle', label: 'Müşteri', pos: 'b', h: 48 }
+    S["fa:fa-cart-shopping Sepete ekle"]
+    O["fa:fa-credit-card Ödeme"]
+    D@{ icon: 'fa:fa-truck', label: 'Teslimat', pos: 't', h: 48 }
+
+    K --> S --> O --> D
+    O -. "fa:fa-triangle-exclamation Ödeme reddedildi" .-> S`,
+    codeEn: `flowchart LR
+    K@{ icon: 'fa:fa-user', form: 'circle', label: 'Customer', pos: 'b', h: 48 }
+    S["fa:fa-cart-shopping Add to cart"]
+    O["fa:fa-credit-card Pay"]
+    D@{ icon: 'fa:fa-truck', label: 'Delivery', pos: 't', h: 48 }
+
+    K --> S --> O --> D
+    O -. "fa:fa-triangle-exclamation Payment declined" .-> S`,
+  },
+  {
+    id: 'tpl-flow-math',
+    type: 'flowchart',
+    title: 'İkinci Derece Denklem',
+    description: 'Etiketlerde TeX matematik ($$…$$). Yüklenince TeX matematik ayarı açılır.',
+    titleEn: 'Quadratic Equation',
+    descriptionEn: 'TeX math ($$…$$) in labels. Loading it turns on the TeX math setting.',
+    features: ['math'],
+    look: { math: true },
+    code: `flowchart TD
+    A["$$ax^2 + bx + c = 0$$"] --> B{"Diskriminant: $$D = b^2 - 4ac$$"}
+    B -- "$$D > 0$$" --> C["İki kök: $$x_{1,2} = \\frac{-b \\pm \\sqrt{D}}{2a}$$"]
+    B -- "$$D = 0$$" --> E["Tek kök: $$x = -\\frac{b}{2a}$$"]
+    B -- "$$D < 0$$" --> F["Reel kök yok"]`,
+    codeEn: `flowchart TD
+    A["$$ax^2 + bx + c = 0$$"] --> B{"Discriminant: $$D = b^2 - 4ac$$"}
+    B -- "$$D > 0$$" --> C["Two roots: $$x_{1,2} = \\frac{-b \\pm \\sqrt{D}}{2a}$$"]
+    B -- "$$D = 0$$" --> E["One root: $$x = -\\frac{b}{2a}$$"]
+    B -- "$$D < 0$$" --> F["No real roots"]`,
+  },
+  {
+    id: 'tpl-flow-handdrawn',
+    type: 'flowchart',
+    title: 'El Çizimi Atölye Akışı',
+    description: 'Tasarı atölyesi adımları, el çizimi görünümüyle. Yüklenince el çizimi ayarı açılır.',
+    titleEn: 'Hand-drawn Workshop Flow',
+    descriptionEn: 'Design workshop steps with a sketchy look. Loading it turns on the hand-drawn setting.',
+    features: ['handDrawn'],
+    look: { handDrawn: true },
+    code: `flowchart TD
+    A([Fikir]) --> B{Uygulanabilir mi?}
+    B -- evet --> C[Hızlı prototip]
+    B -- hayır --> D[Geri bildirim topla]
+    D --> A
+    C --> E{Kullanıcı beğendi mi?}
+    E -- evet --> F([Geliştirmeye devret])
+    E -- hayır --> D`,
+    codeEn: `flowchart TD
+    A([Idea]) --> B{Is it feasible?}
+    B -- yes --> C[Quick prototype]
+    B -- no --> D[Collect feedback]
+    D --> A
+    C --> E{Did users like it?}
+    E -- yes --> F([Hand over to development])
+    E -- no --> D`,
+  },
+  {
+    id: 'tpl-flow-themevars',
+    type: 'flowchart',
+    title: 'Kurumsal Renkler',
+    description: 'Baştaki themeVariables ile düğüm, kenar, ok ve grup renkleri; geçerli temadan bağımsız.',
+    titleEn: 'Brand Colors',
+    descriptionEn: 'Node, border, edge and group colors from the themeVariables header, whatever the current theme.',
+    features: ['themeVariables'],
+    code: `---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: '#e8f0fe'
+    primaryBorderColor: '#1a73e8'
+    primaryTextColor: '#174ea6'
+    lineColor: '#5f6368'
+    secondaryColor: '#e6f4ea'
+    tertiaryColor: '#fef7e0'
+    edgeLabelBackground: '#ffffff'
+---
+flowchart LR
+    subgraph GIRIS[Giriş]
+        A([Talep]) --> B{Onay?}
+    end
+    subgraph ISLEM[İşlem]
+        B -- evet --> C[Yürüt]
+        B -- hayır --> D[Revize et]
+    end
+    D --> B
+    C --> E([Teslim])`,
+    codeEn: `---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: '#e8f0fe'
+    primaryBorderColor: '#1a73e8'
+    primaryTextColor: '#174ea6'
+    lineColor: '#5f6368'
+    secondaryColor: '#e6f4ea'
+    tertiaryColor: '#fef7e0'
+    edgeLabelBackground: '#ffffff'
+---
+flowchart LR
+    subgraph INTAKE[Intake]
+        A([Request]) --> B{Approved?}
+    end
+    subgraph WORK[Work]
+        B -- yes --> C[Execute]
+        B -- no --> D[Revise]
+    end
+    D --> B
+    C --> E([Deliver])`,
+  },
+  {
+    id: 'tpl-sequence-parallel',
+    type: 'sequenceDiagram',
+    title: 'Paralel İşlemler ve Zaman Aşımı',
+    description: 'par, loop ve critical blokları, kutu grupları, not ve otomatik numaralama.',
+    titleEn: 'Parallel Work and Timeout',
+    descriptionEn: 'par, loop and critical blocks, boxed groups, a note and autonumber.',
+    code: `sequenceDiagram
+    autonumber
+    box rgb(239, 246, 255) İstemci
+        actor K as Kullanıcı
+        participant W as Web
+    end
+    box rgb(240, 249, 235) Sunucu
+        participant S as Servis
+        participant Q as Kuyruk
+    end
+
+    K->>W: Siparişi gönder
+    W->>S: POST /siparis
+    rect rgb(254, 243, 199)
+        Note over S,Q: Ödeme doğrulama
+        par Paralel işlemler
+            S->>Q: E-posta kuyruğa
+        and
+            S->>Q: Fatura kuyruğa
+        end
+    end
+    loop Her 2 saniyede
+        W->>S: Durumu sor
+        S-->>W: Beklemede
+    end
+    critical 30 saniye içinde
+        S-->>W: Onaylandı
+    option Zaman aşımı
+        S-->>W: Hata
+    end`,
+    codeEn: `sequenceDiagram
+    autonumber
+    box rgb(239, 246, 255) Client
+        actor U as User
+        participant W as Web
+    end
+    box rgb(240, 249, 235) Server
+        participant S as Service
+        participant Q as Queue
+    end
+
+    U->>W: Submit the order
+    W->>S: POST /orders
+    rect rgb(254, 243, 199)
+        Note over S,Q: Payment verification
+        par Parallel work
+            S->>Q: Queue the e-mail
+        and
+            S->>Q: Queue the invoice
+        end
+    end
+    loop Every 2 seconds
+        W->>S: Ask for the status
+        S-->>W: Pending
+    end
+    critical Within 30 seconds
+        S-->>W: Approved
+    option Timed out
+        S-->>W: Error
+    end`,
+  },
+  {
+    id: 'tpl-state-machine',
+    type: 'stateDiagram',
+    title: 'Çamaşır Makinesi',
+    description: 'İç içe durumlar (composite state) ve durum notu.',
+    titleEn: 'Washing Machine',
+    descriptionEn: 'Nested (composite) states and a state note.',
+    code: `stateDiagram-v2
+    state "Kapalı" as Kapali
+    state "Çalışıyor" as Calisiyor
+    state "Yıkama" as Yikama
+    state "Durulama" as Durulama
+    state "Sıkma" as Sikma
+
+    [*] --> Kapali
+    Kapali --> Calisiyor: başlat
+    state Calisiyor {
+        [*] --> Yikama
+        Yikama --> Durulama: tamam
+        Durulama --> Sikma: tamam
+        Sikma --> [*]: tamam
+        note right of Sikma
+            En fazla 1200 dev/dk
+        end note
+    }
+    Calisiyor --> Kapali: bitti`,
+    codeEn: `stateDiagram-v2
+    state "Off" as Off
+    state "Running" as Running
+    state "Washing" as Washing
+    state "Rinsing" as Rinsing
+    state "Spinning" as Spinning
+
+    [*] --> Off
+    Off --> Running: start
+    state Running {
+        [*] --> Washing
+        Washing --> Rinsing: done
+        Rinsing --> Spinning: done
+        Spinning --> [*]: done
+        note right of Spinning
+            At most 1200 rpm
+        end note
+    }
+    Running --> Off: finished`,
+  },
+  {
+    id: 'tpl-class-payment',
+    type: 'classDiagram',
+    title: 'Ödeme Modeli',
+    description: 'Soyut sınıf, enumerasyon, namespace, generics ve sınıf notları.',
+    titleEn: 'Payment Model',
+    descriptionEn: 'Abstract class, enumeration, namespace, generics and class notes.',
+    code: `classDiagram
+    direction LR
+    class Odeme {
+        <<abstract>>
+        +Decimal tutar
+        +ode()* Decimal
+        #dogrula() bool
+    }
+    class KrediKarti {
+        +ode() Decimal
+    }
+    class Havale {
+        +ode() Decimal
+    }
+    class Durum {
+        <<enumeration>>
+        BEKLEMEDE
+        ODENDI
+        IPTAL
+    }
+    class Fatura {
+        +string no
+        +List~Kalem~ kalemler
+    }
+    class Kalem {
+        +int adet
+        +Decimal tutar
+    }
+    namespace Banka {
+        class Hesap {
+            +string iban
+        }
+    }
+
+    Odeme <|-- KrediKarti
+    Odeme <|-- Havale
+    Fatura *-- "1..*" Kalem : içerir
+    Fatura o-- Durum : durumu
+    Havale ..> Hesap : havale yapar
+    note for Fatura "Bir faturada en az bir kalem olmalı"
+    note for Odeme "Soyut sınıf: doğrudan örneklenemez"`,
+    codeEn: `classDiagram
+    direction LR
+    class Payment {
+        <<abstract>>
+        +Decimal amount
+        +pay()* Decimal
+        #validate() bool
+    }
+    class CreditCard {
+        +pay() Decimal
+    }
+    class BankTransfer {
+        +pay() Decimal
+    }
+    class Status {
+        <<enumeration>>
+        PENDING
+        PAID
+        CANCELLED
+    }
+    class Invoice {
+        +string number
+        +List~LineItem~ items
+    }
+    class LineItem {
+        +int quantity
+        +Decimal amount
+    }
+    namespace Bank {
+        class Account {
+            +string iban
+        }
+    }
+
+    Payment <|-- CreditCard
+    Payment <|-- BankTransfer
+    Invoice *-- "1..*" LineItem : contains
+    Invoice o-- Status : status
+    BankTransfer ..> Account : transfers to
+    note for Invoice "An invoice has at least one line item"
+    note for Payment "Abstract class: never instantiated directly"`,
+  },
+  {
+    id: 'tpl-git-trunk',
+    type: 'gitGraph',
+    title: 'Trunk-Based Geliştirme',
+    description: 'Kısa ömürlü özellik dalı, cherry-pick ile hotfix ve sürüm etiketleri.',
+    titleEn: 'Trunk-Based Development',
+    descriptionEn: 'A short-lived feature branch, a cherry-picked hotfix and release tags.',
+    code: `gitGraph
+    commit id: "v1.0.0"
+    branch feature/arama
+    commit id: "arama ekle"
+    checkout main
+    commit id: "docs"
+    checkout feature/arama
+    commit id: "arama düzelt"
+    checkout main
+    merge feature/arama tag: "v1.1.0"
+    branch hotfix/giris
+    commit id: "giriş hatası" type: HIGHLIGHT
+    checkout main
+    cherry-pick id: "giriş hatası" tag: "v1.1.1"
+    commit`,
+    codeEn: `gitGraph
+    commit id: "v1.0.0"
+    branch feature/search
+    commit id: "add search"
+    checkout main
+    commit id: "docs"
+    checkout feature/search
+    commit id: "search fix"
+    checkout main
+    merge feature/search tag: "v1.1.0"
+    branch hotfix/login
+    commit id: "login bug" type: HIGHLIGHT
+    checkout main
+    cherry-pick id: "login bug" tag: "v1.1.1"
+    commit`,
+  },
+  {
+    id: 'tpl-gantt-website',
+    type: 'gantt',
+    title: 'Web Sitesi Yenileme',
+    description: 'Kritik görevler (crit), hafta sonları istisnası (excludes) ve kilometre taşı.',
+    titleEn: 'Website Redesign',
+    descriptionEn: 'Critical tasks (crit), excluded weekends (excludes) and a milestone.',
+    code: `gantt
+    title Web Sitesi Yenileme
+    dateFormat YYYY-MM-DD
+    axisFormat %d.%m
+    excludes weekends
+
+    section Keşif
+    İçerik envanteri      :a1, 2027-02-01, 6d
+    Tasarım               :crit, a2, after a1, 8d
+
+    section Geliştirme
+    Statik sayfalar       :b1, after a2, 10d
+    Form ve arama         :crit, b2, after a2, 6d
+
+    section Yayın
+    Erişilebilirlik testi :c1, after b1, 4d
+    Canlıya alma          :milestone, m1, after c1, 0d`,
+    codeEn: `gantt
+    title Website Redesign
+    dateFormat YYYY-MM-DD
+    axisFormat %d.%m
+    excludes weekends
+
+    section Discovery
+    Content inventory     :a1, 2027-02-01, 6d
+    Design                :crit, a2, after a1, 8d
+
+    section Development
+    Static pages          :b1, after a2, 10d
+    Forms and search      :crit, b2, after a2, 6d
+
+    section Release
+    Accessibility testing :c1, after b1, 4d
+    Go live               :milestone, m1, after c1, 0d`,
+  },
+  {
+    id: 'tpl-mindmap-shapes',
+    type: 'mindmap',
+    title: 'Şekilli Zihin Haritası',
+    description: 'Dallara biçim vermek: kare, yuvarlak, daire, bulut, altıgen ve asimetrik.',
+    titleEn: 'Mind Map with Shapes',
+    descriptionEn: 'Shaping branches: square, rounded, circle, cloud, hexagon and asymmetric.',
+    code: `mindmap
+  root((Yayın günü))
+    (Yayın öncesi)
+      [Kontrol listesi]
+      ((Ekip toplantısı))
+      )Durum sayfası(
+    (Yayın)
+      ))Siren((
+      {{Kanvas düzeni}}
+      >Notlar
+    (Yayın sonrası)
+      İzleme
+      Geri alma planı`,
+    codeEn: `mindmap
+  root((Release day))
+    (Before the release)
+      [Checklist]
+      ((Team meeting))
+      )Status page(
+    (Release)
+      ))Siren((
+      {{Canvas layout}}
+      >Notes
+    (After the release)
+      Monitoring
+      Rollback plan`,
+  },
+  {
+    id: 'tpl-mindmap-icons',
+    type: 'mindmap',
+    title: 'İkonlu Akıllı Ev Haritası',
+    description: 'Zihin haritasında etiket ikonları ve ::icon() süsü. Yüklenince "fa" paketi açılır.',
+    titleEn: 'Smart Home Map with Icons',
+    descriptionEn: 'Label icons and the ::icon() decoration in a mind map. Loading it turns on the "fa" pack.',
+    features: ['icons'],
+    look: { iconPacks: 'fa' },
+    code: `mindmap
+  root((fa:fa-house Akıllı ev))
+    fa:fa-lightbulb Aydınlatma
+      fa:fa-toggle-on Anahtarlar
+      fa:fa-moon Gece modu
+    Isıtma
+      ::icon(fa:fa-temperature-half)
+      Oturma odası
+      Yatak odası
+    fa:fa-shield-halved Güvenlik
+      fa:fa-camera Kameralar
+      fa:fa-bell Alarm`,
+    codeEn: `mindmap
+  root((fa:fa-house Smart home))
+    fa:fa-lightbulb Lighting
+      fa:fa-toggle-on Switches
+      fa:fa-moon Night mode
+    Heating
+      ::icon(fa:fa-temperature-half)
+      Living room
+      Bedroom
+    fa:fa-shield-halved Security
+      fa:fa-camera Cameras
+      fa:fa-bell Alarm`,
+  },
+  {
+    id: 'tpl-usecase-extend',
+    type: 'usecase',
+    title: 'Kullanım Senaryosu: include ve extend',
+    description: 'include ve extend ilişkileriyle genişletilmiş kullanım senaryosu.',
+    titleEn: 'Use Case: include and extend',
+    descriptionEn: 'A use case diagram extended with include and extend relations.',
+    code: `usecase
+  direction LR
+  actor Musteri("Müşteri")
+  actor Yonetici("Yönetici")
+  systemBoundary Magaza("Mağaza")
+    Sepet("Sepete ekle")
+    Odeme("Ödeme yap")
+    Kupon("Kupon kullan")
+    Rapor("Satış raporu")
+  end
+  Musteri --> Sepet
+  Musteri --> Odeme
+  Musteri --> Kupon
+  Yonetici --> Rapor
+  Kupon ..> : extend Odeme
+  Odeme ..> : include Sepet`,
+    codeEn: `usecase
+  direction LR
+  actor Customer("Customer")
+  actor Manager("Manager")
+  systemBoundary Shop("Shop")
+    Cart("Add to cart")
+    Payment("Pay")
+    Coupon("Use coupon")
+    Report("Sales report")
+  end
+  Customer --> Cart
+  Customer --> Payment
+  Customer --> Coupon
+  Manager --> Report
+  Coupon ..> : extend Payment
+  Payment ..> : include Cart`,
+  },
+  {
+    id: 'tpl-c4beta-component',
+    type: 'c4',
+    title: 'C4 Bileşen Diyagramı',
+    description: 'Bir konteynerin içindeki bileşenler ve dış veritabanına bağlantı.',
+    titleEn: 'C4 Component Diagram',
+    descriptionEn: 'The components inside a container and their link to an external database.',
+    code: `c4-beta component
+ title Sipariş Platformu - Bileşenler
+ container api "API" "Sipariş API'si" {
+   component controller "Sipariş Denetleyici" "HTTP uç noktaları" "Spring Boot"
+   component service "Sipariş Servisi" "İş kuralları" "Java"
+   component repo "Sipariş Deposu" "Kalıcılık" "JPA"
+ }
+ softwareSystem db "Veritabanı" "Siparişleri saklar"
+ controller --> service : "Çağırır"
+ service --> repo : "Kaydet"
+ repo --> db : "SQL"`,
+    codeEn: `c4-beta component
+ title Order Platform - Components
+ container api "API" "Order API" {
+   component controller "Order Controller" "HTTP endpoints" "Spring Boot"
+   component service "Order Service" "Business rules" "Java"
+   component repo "Order Repository" "Persistence" "JPA"
+ }
+ softwareSystem db "Database" "Stores orders"
+ controller --> service : "Calls"
+ service --> repo : "Saves"
+ repo --> db : "SQL"`,
+  },
+  {
+    id: 'tpl-pie-brand',
+    type: 'pie',
+    title: 'Marka Renklerinde Pasta',
+    description: 'themeVariables içindeki pie1…pie4 ile dilim renkleri.',
+    titleEn: 'Pie in Brand Colors',
+    descriptionEn: 'Slice colors from pie1…pie4 in themeVariables.',
+    features: ['themeVariables'],
+    code: `---
+config:
+  theme: base
+  themeVariables:
+    pie1: '#0057ff'
+    pie2: '#ff4696'
+    pie3: '#0e9f6e'
+    pie4: '#f59e0b'
+    pieTitleColor: '#1a1f2e'
+---
+pie showData
+    title Pazar kanalları
+    "Arama" : 40
+    "Sosyal" : 30
+    "E-posta" : 20
+    "Diğer" : 10`,
+    codeEn: `---
+config:
+  theme: base
+  themeVariables:
+    pie1: '#0057ff'
+    pie2: '#ff4696'
+    pie3: '#0e9f6e'
+    pie4: '#f59e0b'
+    pieTitleColor: '#1a1f2e'
+---
+pie showData
+    title Marketing channels
+    "Search" : 40
+    "Social" : 30
+    "E-mail" : 20
+    "Other" : 10`,
   },
   {
     id: 'tpl-info',

@@ -4,17 +4,16 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { DIAGRAM_PRESETS, matchingPreset } from '../../data/diagramPresets'
 import {
   ASCII_CHARSETS,
-  DIAGRAM_THEMES,
   LINE_HOPS,
   type AsciiCharset,
   type DiagramLayout,
-  type DiagramTheme,
   type LineHops,
 } from '../../types/project'
 import { useTranslation } from '../../lib/i18n'
 import type { TranslationKey } from '../../lib/i18nRuntime'
 import { IconButton } from '../ui/Button'
 import { Row, Section, Segmented, SegmentedGroup, Select, TextInput, Toggle } from '../Settings/controls'
+import { ThemePicker } from './ThemePicker'
 
 /** Metin görünümünün en fazla genişliği (karakter); 0 = sınırsız. */
 const TEXT_WIDTHS = [0, 80, 120, 160]
@@ -127,19 +126,17 @@ export function DiagramSettingsPanel({ onClose }: { onClose: () => void }) {
         </section>
 
         <Section title={t('settings.appearance')}>
-          <Row label={t('diagramPanel.themeLabel')} hint={t('settings.diagramThemeDesc')}>
-            <Select<DiagramTheme>
-              ariaLabel={t('settings.diagramTheme')}
-              value={diagramTheme}
-              options={DIAGRAM_THEMES.map(
-                (value): [DiagramTheme, string] => [
-                  value,
-                  value === 'auto' ? t('settings.diagramThemeAuto') : value,
-                ],
+          <Row label={t('diagramPanel.layoutLabel')} hint={t('settings.layoutDesc')}>
+            <Select
+              ariaLabel={t('settings.layout')}
+              value={layout}
+              options={(Object.keys(LAYOUT_LABELS) as DiagramLayout[]).map(
+                (value): [DiagramLayout, string] => [value, t(LAYOUT_LABELS[value])],
               )}
-              onChange={(value) => apply({ diagramTheme: value })}
+              onChange={(value) => apply({ layout: value })}
             />
           </Row>
+          <ThemePicker />
           <Row label={t('settings.lineHops')} hint={t('settings.lineHopsDesc')}>
             <SegmentedGroup>
               {LINE_HOPS.map((value) => (
@@ -175,16 +172,6 @@ export function DiagramSettingsPanel({ onClose }: { onClose: () => void }) {
               onChange={(value) => apply({ math: value })}
               label=""
               ariaLabel={t('settings.math')}
-            />
-          </Row>
-          <Row label={t('diagramPanel.layoutLabel')} hint={t('settings.layoutDesc')}>
-            <Select
-              ariaLabel={t('settings.layout')}
-              value={layout}
-              options={(Object.keys(LAYOUT_LABELS) as DiagramLayout[]).map(
-                (value): [DiagramLayout, string] => [value, t(LAYOUT_LABELS[value])],
-              )}
-              onChange={(value) => apply({ layout: value })}
             />
           </Row>
         </Section>
